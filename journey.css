@@ -1,0 +1,81 @@
+/* Night lab palette, sampled from the renders so scenes and page blend together */
+:root{color-scheme:dark;--bg:#020c18;--panel:#061727;--ink:#f4f7f5;--soft:#b7c7d3;--lime:#c8f073;--line:#1f364a;--gut:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.03em;margin:0;text-wrap:balance}
+p,dl,dd,figure{margin:0}
+a{color:inherit;text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px;border-radius:4px}
+.skip{position:fixed;left:12px;top:-80px;z-index:20;background:var(--lime);color:#0b1c2c;padding:12px 16px}
+.skip:focus{top:12px}
+
+.top{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:28px;height:60px;padding:0 var(--gut);background:linear-gradient(#020c18e6,#020c1800)}
+.top a{text-decoration:none;font-size:15px;padding:10px 0}
+.name{font:600 18px "Space Grotesk",system-ui,sans-serif;margin-right:auto}
+.top nav{display:none;gap:24px}
+.top nav a{color:var(--soft)}
+.top nav a:hover,.top nav a[aria-current]{color:var(--lime)}
+.top .pill{border:1px solid #ffffff59;border-radius:99px;padding:8px 18px}
+.top .pill:hover{background:var(--lime);border-color:var(--lime);color:#0b1c2c}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.hero-copy{position:relative;padding:84px var(--gut) 0;max-width:640px}
+h1{font-size:clamp(36px,5.6vw,80px)}
+.hero-copy p,.cap p{margin-top:14px;color:var(--soft);max-width:32em}
+.down{position:absolute;left:var(--gut);bottom:max(28px,env(safe-area-inset-bottom));background:var(--lime);color:#0b1c2c;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:12px}
+
+.scene{position:relative;height:330vh}
+.scene.long{height:480vh}
+.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:16vh;background:linear-gradient(#020c1800,var(--bg));pointer-events:none}
+.cap{position:absolute;top:0;left:0;padding:72px var(--gut) 0;max-width:600px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .35s,transform .35s,visibility .35s}
+.cap.on{opacity:1;visibility:visible;transform:none}
+.cap h2,.contact h2{font-size:clamp(32px,4.6vw,64px)}
+
+.notes,.contact{position:relative;padding:clamp(48px,7vw,110px) var(--gut);max-width:calc(1320px + 10vw);margin:auto}
+.notes{display:grid;gap:clamp(28px,4vw,56px)}
+.photos{display:grid;gap:20px}
+figure img{display:block;width:100%;height:100%;object-fit:cover;border-radius:14px}
+figure{display:grid;grid-template-rows:1fr auto}
+figcaption{padding-top:10px;color:var(--soft);font-size:15px}
+.more{border-bottom:1px solid var(--line);align-self:start}
+details{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:64px;font:600 20px/1.2 "Space Grotesk",system-ui,sans-serif}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--lime)}
+details[open] summary::after{content:"–"}
+details p{color:var(--soft);max-width:42em;padding-bottom:18px}
+details a{color:var(--lime)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+.figs div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.figs dd{font:600 clamp(36px,5vw,68px)/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.04em;color:var(--lime);white-space:nowrap}
+.figs dt{margin-top:10px;color:var(--soft);font-size:15.5px}
+
+.links{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin:30px 0 72px}
+.links a{padding:12px 0;overflow-wrap:anywhere}
+.links .main{background:var(--lime);color:#0b1c2c;font-weight:700;text-decoration:none;padding:14px 24px;border-radius:12px}
+.contact h3{font-size:24px;margin-bottom:20px}
+.kit{display:grid;gap:24px 48px}
+.kit dt{font-weight:700;margin-bottom:4px}
+.kit dd{color:var(--soft)}
+footer{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between;padding:28px var(--gut) 40px;color:var(--soft);font-size:14.5px;border-top:1px solid var(--line)}
+
+@media(min-width:760px){.two{grid-template-columns:1.35fr 1fr}.two figure img{height:clamp(320px,36vw,480px)}.kit{grid-template-columns:repeat(3,minmax(0,1fr))}.figs{grid-template-columns:repeat(4,minmax(0,1fr))}.split{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,72px)}}
+@media(max-width:759px){.split{display:grid;gap:28px}}
+@media(min-width:1040px){.top nav{display:flex}}
+/* wide screens use landscape renders with the arm on the right */
+@media(min-aspect-ratio:9/10){
+  .hero img{object-position:100% 100%}
+  .hero-copy{padding-top:24vh;max-width:min(54vw,900px)}
+  .hero-copy p,.cap p{font-size:clamp(17px,1.4vw,21px)}
+  .cap{top:50%;padding-top:0;max-width:min(48vw,760px);transform:translateY(-42%)}
+  .cap.on{transform:translateY(-50%)}
+}
+/* short or broad portrait screens: slide the hero image below the text */
+@media(min-aspect-ratio:1/2) and (max-aspect-ratio:899/1000){
+  .hero img{transform:translateY(17%);-webkit-mask:linear-gradient(#0000,#000 12%);mask:linear-gradient(#0000,#000 12%)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cap{transition:none}}
