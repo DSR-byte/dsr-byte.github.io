@@ -16,10 +16,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .top{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:28px;height:60px;padding:0 var(--gut);background:linear-gradient(#050d18d9,#050d1800)}
 .top a{text-decoration:none;font-size:15px;padding:10px 0}
 .name{font:600 18px "Space Grotesk",system-ui,sans-serif;margin-right:auto}
-.top nav{display:none;gap:24px}
-.top nav a:hover{color:var(--lime)}
-.top .pill{border:1px solid #ffffff66;border-radius:99px;padding:7px 18px;background:#050d1880}
-.top .pill:hover{background:var(--lime);border-color:var(--lime);color:#0b1c2c}
+.top .pill{background:var(--lime);color:#0b1c2c;font-weight:700;font-size:16px;border-radius:99px;padding:9px 22px;box-shadow:0 2px 14px #050d1866}
+.top .pill:hover{background:#fff}
 
 /* the shot: height is set in journey.js from the scroll plan */
 #shot{position:relative;height:1800vh}
@@ -47,39 +45,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 #panel[open]{animation:up .35s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .story p{margin-top:14px;color:var(--soft);max-width:38em}
-.story a,.list a{color:var(--lime)}
+.story a{color:var(--lime)}
 .meta{margin-top:8px;color:var(--ink);font-weight:500}
 
 .wrap{padding:clamp(56px,8vw,110px) var(--gut) 0;max-width:calc(1180px + 10vw);margin:auto}
-.wrap h2{font-size:clamp(26px,3.4vw,38px)}
-.wrap h2.big{font-size:clamp(38px,6vw,68px)}
 article{padding:36px 0;border-bottom:1px solid var(--line)}
 article:last-child{border:0}
 h3{font-size:clamp(23px,2.6vw,30px)}
 figure img{display:block;width:100%;height:auto;border-radius:12px}
 figcaption{padding-top:10px;color:var(--soft);font-size:15px}
-article figure{margin-top:28px;max-width:640px}
-.list{margin:22px 0 48px}
-.list div{padding:15px 0;border-top:1px solid var(--line)}
-.list dt{font-weight:700}
-.list dd{color:var(--soft);max-width:44em}
-.photos{display:grid;gap:24px}
-.photos figure:last-child img{max-height:560px;object-fit:cover}
+.story figure{margin-top:22px;max-width:640px}
+.refs{display:flex;flex-wrap:wrap;gap:2px 20px}
+.refs a{padding:6px 0;color:var(--lime);font-weight:500}
 .links{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;margin-top:18px!important}
 .links a{padding:11px 0;overflow-wrap:anywhere}
 .links .main{background:var(--lime);color:#0b1c2c;font-weight:700;text-decoration:none;padding:11px 24px;border-radius:99px}
-#contact p{margin-top:16px}
-footer{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between;margin-top:90px;padding:28px var(--gut) 40px;color:var(--soft);font-size:14.5px;border-top:1px solid var(--line)}
-footer span{max-width:56em}
-
-@media(min-width:760px){
-  .top nav{display:flex}
-  .list div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
-  .photos{grid-template-columns:1.5fr 1fr;align-items:start}
-  article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);column-gap:48px;grid-template-rows:auto 1fr}
-  article .story{grid-column:2;grid-row:1/4;margin-top:-14px}
-  article figure{grid-column:2}
-}
+/* the end card */
+#contact{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:90px var(--gut) max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse 90% 60% at 50% 42%,#12314d,var(--bg))}
+#contact>div{margin:auto;text-align:center}
+#contact h2{font-size:clamp(48px,10vw,112px)}
+#contact p{margin:18px auto 0;font-size:clamp(18px,1.6vw,22px);max-width:30em}
+#contact .links{justify-content:center;margin-top:30px!important}
+footer{margin-top:40px;text-align:center;color:var(--soft);font-size:13px;line-height:1.5;max-width:80em;margin-inline:auto}
 /* phones: lift the scene while a story is open so the held item clears the sheet */
 .stage canvas{transition:transform .35s ease-out}
 @media(max-aspect-ratio:899/1000){.reading .stage canvas{transform:translateY(-11%)}}

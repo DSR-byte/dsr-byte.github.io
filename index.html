@@ -17,13 +17,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="journey.css">
-  <noscript><style>#shot{height:100vh}.cap,.picks,.hint{display:none}</style></noscript>
+  <noscript><style>#shot{height:100vh}.cap,.picks,.hint{display:none}#stories{display:block}</style></noscript>
 </head>
 <body>
-  <a class="skip" href="#projects">Skip to the projects</a>
+  <a class="skip" href="#shelf">Skip to the projects</a>
+  <a class="skip" href="#contact">Skip to contact</a>
   <header class="top">
     <a class="name" href="#top">David Rock</a>
-    <nav aria-label="Main"><a href="#shelf">Shelf</a><a href="#projects">Projects</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
     <a class="pill" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
   </header>
 
@@ -45,13 +45,12 @@
         <div class="cap" data-t="mem2"><h2>Wireless charger</h2><p>Simulated in LTspice. It charged a battery.</p></div>
         <div class="cap" data-t="mem3"><h2>Rotating stage</h2><p>A model of the <cite>Hamilton</cite> turntable, with my own board and Arduino code.</p></div>
         <div class="cap" data-t="mem4"><h2>Rover battery board</h2><p>Redrew the schematic so the next student can follow it.</p></div>
-        <div class="cap" data-t="mem5"><h2>Chaos labs</h2><p>A dripping faucet, timed drop by drop, and two Chua circuits coupled together.</p></div>
+        <div class="cap" data-t="mem5"><h2>Chaos labs</h2><p>A dripping faucet, timed drop by drop, and two Chua circuits coupled together.</p>
+          <p class="refs"><a href="assets/Dripping_Faucet_Report.pdf" target="_blank" rel="noopener">Faucet report</a><a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/1992/Archive/ERL-92-111.pdf" target="_blank" rel="noopener">Chua paper</a><a href="https://doi.org/10.36227/techrxiv.21030466.v2" target="_blank" rel="noopener">Nazarenko paper</a></p></div>
         <div class="cap" data-t="86 91"><h2>Intro to robotics</h2><p>This is where I learned robotics: kinematics, camera calibration and motion control, on a four-joint arm.</p></div>
         <div class="cap" data-t="93.5 101"><h2>Work so far</h2><p>Nextstera Tech, 2024: sensor hardware for lithium-ion detection.<br>Real Tech Controls, 2026: test panels for industrial sensors.</p></div>
         <div class="cap" data-t="103 106.5"><h2>Four projects</h2><p>Pick one and the arm will get it.</p></div>
-        <div class="cap" data-t="107.5 115"><h2>Ball-sorting robot arm</h2><p>It finds each ball with a camera and drops it in the bin for its color. 18 of 18 over three runs.</p></div>
-        <div class="cap" data-t="116 119"><h2>What’s next</h2><p>I’m looking for work in robotics, controls and embedded systems.</p>
-          <p class="links"><a class="main" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a><a href="mailto:david.rock613@gmail.com">Email</a><a href="https://github.com/DSR-byte" target="_blank" rel="noopener">GitHub</a></p></div>
+        <div class="cap" data-t="107.5 119"><h2>Ball-sorting robot arm</h2><p>It finds each ball with a camera and drops it in the bin for its color. 18 of 18 over three runs.</p></div>
 
         <div class="picks" role="group" aria-label="Pick a project">
           <button type="button" data-item="0" data-story="plc">PLC fan cooling</button>
@@ -63,8 +62,8 @@
       <i id="shelf"></i>
     </section>
 
-    <section class="wrap" id="projects">
-      <h2 class="big">Projects</h2>
+    <!-- The stories that open from the shelf. Hidden here, copied into the panel below. -->
+    <div class="wrap" id="stories" hidden>
       <article id="arm">
         <h3>Ball-sorting robot arm</h3>
         <p class="meta">EE 4471 final project, fall 2026. Team of three.</p>
@@ -74,8 +73,8 @@
           <p>Grasping was the hard part for the team. One fixed gripper angle missed balls close to the base or far out, so we made the angle depend on where the ball sat. The arm also stopped a few millimeters short until we added an integral term to the controller.</p>
           <p>In three full runs it sorted 18 of 18 balls, at about 13 seconds each. Next we’d track a ball while it moves.</p>
           <p><a href="https://youtube.com/shorts/jz3ihxBeXCk" target="_blank" rel="noopener">Watch the arm sort</a></p>
+          <figure><img src="assets/journey/calibration.webp" alt="Labeled picture of the calibration setup: laptop, 12-tag AprilTag board and Intel RealSense camera" width="1200" height="800" loading="lazy"><figcaption>The camera calibration setup, labeled</figcaption></figure>
         </div>
-        <figure><img src="assets/journey/calibration.webp" alt="Labeled picture of the calibration setup: laptop, 12-tag AprilTag board and Intel RealSense camera" width="1200" height="800" loading="lazy"><figcaption>The camera calibration setup, labeled</figcaption></figure>
       </article>
       <article id="snosense">
         <h3>SnoSense</h3>
@@ -105,40 +104,15 @@
           <p>I programmed a Schneider Electric Modicon PLC to control three cooling fans from a temperature reading. The logic uses hysteresis: the fans switch on at one temperature and off at a lower one, so they don’t flicker on and off around a single setpoint. I wrote it in Ladder Diagram and Function Block Diagram.</p>
         </div>
       </article>
-    </section>
+    </div>
 
-    <section class="wrap" id="small">
-      <h2>Smaller projects</h2>
-      <dl class="list">
-        <div><dt>Breadboard circuit</dt><dd>One of the first circuits I wired up.</dd></div>
-        <div><dt>3D-printed turbine</dt><dd>Three serrated blades that turn.</dd></div>
-        <div><dt>Wireless charger</dt><dd>Simulated in LTspice. It charged a battery.</dd></div>
-        <div><dt>Rotating stage</dt><dd>A model of the <cite>Hamilton</cite> turntable, with my own circuit board and Arduino code.</dd></div>
-        <div><dt>Rover battery board</dt><dd>Redrew the schematic so the next student can follow it.</dd></div>
-        <div><dt>Dripping faucet lab</dt><dd>Timed falling drops to see when a steady drip turns irregular. <a href="assets/Dripping_Faucet_Report.pdf" target="_blank" rel="noopener">Read the report (PDF)</a></dd></div>
-        <div><dt>Chua circuits</dt><dd>Two chaotic circuits, coupled to see if they synchronize. Based on papers by <a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/1992/Archive/ERL-92-111.pdf" target="_blank" rel="noopener">Chua et al. (1992)</a> and <a href="https://doi.org/10.36227/techrxiv.21030466.v2" target="_blank" rel="noopener">Nazarenko et al. (2023)</a>.</dd></div>
-      </dl>
-      <div class="photos"><figure><img src="assets/journey/turbine.webp" alt="White 3D-printed turbine with three serrated blades" width="1200" height="681" loading="lazy"><figcaption>The real turbine</figcaption></figure><figure><img src="assets/journey/breadboard.webp" alt="Breadboard held in one hand, covered in colored jumper wires" width="818" height="900" loading="lazy"><figcaption>An early breadboard circuit</figcaption></figure></div>
-    </section>
-
-    <section class="wrap" id="work">
-      <h2>Work</h2>
-      <dl class="list">
-        <div><dt>Real Tech Controls, summer 2026</dt><dd>Built test panels for industrial sensors.</dd></div>
-        <div><dt>Nextstera Tech, spring 2024</dt><dd>Built and tested sensor hardware for lithium-ion detection.</dd></div>
-      </dl>
-      <h2>What I work with</h2>
-      <dl class="list">
-        <div><dt>Controls and motion</dt><dd>Forward and inverse kinematics, Jacobians, visual servoing, PID tuning, coordinate transforms, trajectory planning</dd></div>
-        <div><dt>Software</dt><dd>Python, MATLAB, Simulink, C, SystemVerilog, Vivado</dd></div>
-        <div><dt>Hardware</dt><dd>OpenManipulator-X, DYNAMIXEL actuators, Intel RealSense D435, AprilTags, STM32, NFC, PLCs, bench test equipment</dd></div>
-      </dl>
-    </section>
-
-    <section class="wrap" id="contact">
-      <h2 class="big">Contact</h2>
-      <p>I’m looking for work in robotics, controls and embedded systems.</p>
-      <p class="links"><a class="main" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a><a href="mailto:david.rock613@gmail.com">david.rock613@gmail.com</a><a href="https://github.com/DSR-byte" target="_blank" rel="noopener">GitHub</a></p>
+    <section id="contact">
+      <div>
+        <h2>David Rock</h2>
+        <p>I’m looking for work in robotics, controls and embedded systems.</p>
+        <p class="links"><a class="main" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a><a href="mailto:david.rock613@gmail.com">david.rock613@gmail.com</a><a href="https://github.com/DSR-byte" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+      <footer>© 2026 David Rock. The 3D scenes are renders, not photos. Campus map data © OpenStreetMap contributors, Overture Maps Foundation. Terrain: Mapzen Terrain Tiles. Contains modified Copernicus Sentinel data 2025. Arm model: <a href="https://github.com/ROBOTIS-GIT/open_manipulator" target="_blank" rel="noopener">ROBOTIS</a>, Apache 2.0.</footer>
     </section>
   </main>
 
@@ -148,7 +122,6 @@
     <div class="body"></div>
   </dialog>
 
-  <footer><span>© 2026 David Rock</span><span>The 3D scenes are renders, not photos. Campus map data © OpenStreetMap contributors, Overture Maps Foundation. Terrain: Mapzen Terrain Tiles. Contains modified Copernicus Sentinel data 2025. Arm model: <a href="https://github.com/ROBOTIS-GIT/open_manipulator" target="_blank" rel="noopener">ROBOTIS</a>, Apache 2.0.</span><a href="#top">Back to top</a></footer>
   <script src="journey.js"></script>
 </body>
 </html>
