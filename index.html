@@ -2,138 +2,153 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#04111f">
-  <meta name="description" content="David Rock is an electrical engineering student at Cal Poly. Scroll through his path from first builds to vision-guided robot arms.">
-  <meta property="og:title" content="David Rock | Robotics &amp; Controls">
-  <meta property="og:description" content="From a breadboard and a 3D-printed turbine to a robot arm that sees. Scroll through the story.">
+  <meta name="description" content="David Rock is an electrical engineering student at Cal Poly, San Luis Obispo. Fly over campus, into the lab, and pick a project off the shelf.">
+  <meta property="og:title" content="David Rock’s Portfolio">
+  <meta property="og:description" content="Fly over Cal Poly, into the lab, and have a robot arm hand you a project.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dsr-byte.github.io/">
-  <meta property="og:image" content="https://dsr-byte.github.io/assets/journey/share.jpg">
+  <meta property="og:image" content="https://dsr-byte.github.io/assets/shot/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <title>David Rock | Robotics &amp; Controls</title>
+  <title>David Rock’s Portfolio</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="journey.css">
-  <noscript><style>.scene{height:auto}.stage{position:relative;height:auto;padding:90px 5vw 40px}.cap{position:static;opacity:1;transform:none;visibility:visible}</style></noscript>
+  <noscript><style>#shot{height:100vh}.cap,.picks,.hint{display:none}</style></noscript>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#projects">Skip to the projects</a>
   <header class="top">
     <a class="name" href="#top">David Rock</a>
-    <nav aria-label="Chapters">
-      <a href="#builds">First builds</a><a href="#nextstera">First job</a><a href="#machines">Machines</a><a href="#chaos">Power and chaos</a><a href="#robots">Robots</a><a href="#next">Next</a>
-    </nav>
+    <nav aria-label="Main"><a href="#shelf">Shelf</a><a href="#projects">Projects</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
     <a class="pill" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
   </header>
 
-  <main id="main">
-    <section class="hero" id="top">
-      <picture>
-        <source media="(min-aspect-ratio: 9/10)" srcset="assets/journey/hero-wide.webp">
-        <img src="assets/journey/hero-tall.webp" alt="3D render of an OpenManipulator-X robot arm holding a cube with a printed tag" fetchpriority="high">
-      </picture>
-      <div class="hero-copy">
-        <h1>I’m David Rock. I build robots that see.</h1>
-        <p>I study electrical engineering at Cal Poly, San Luis Obispo. This is how I got from a breadboard to a robot arm.</p>
-      </div>
-      <a class="down" href="#builds">Start the story</a>
-    </section>
+  <main id="top">
+    <!-- One continuous camera move. Each caption shows between the shot times in data-t. -->
+    <section id="shot" aria-label="A flight over Cal Poly, into the lab and up to a robot arm">
+      <h1 class="sr">David Rock’s Portfolio</h1>
+      <div class="stage">
+        <picture>
+          <source media="(min-aspect-ratio: 9/10)" srcset="assets/shot/wide/000.webp">
+          <img class="poster" src="assets/shot/tall/000.webp" alt="3D letters reading David Rock’s Portfolio, floating above the Cal Poly campus at dusk" fetchpriority="high">
+        </picture>
+        <canvas aria-hidden="true"></canvas>
 
-    <section class="scene" id="builds" data-set="1" aria-label="First builds">
-      <div class="stage"><canvas role="img" aria-label="3D render: the robot arm lifts a small 3D-printed wind turbine and its blades start to turn"></canvas>
-        <div class="cap"><h2>First builds</h2><p>I started with small things that had to work: a breadboard circuit, a 3D-printed turbine and a wireless charger.</p></div>
-        <div class="cap"><h2>A stage that turns</h2><p>For a rotating stage inspired by <cite>Hamilton</cite>, I designed the circuit board, wrote the Arduino code and 3D-printed the parts.</p></div>
-      </div>
-    </section>
-    <section class="notes">
-      <div class="photos two"><figure><img src="assets/journey/turbine.webp" alt="White 3D-printed turbine with three serrated blades" width="1200" height="681" loading="lazy"><figcaption>The real turbine</figcaption></figure><figure><img src="assets/journey/breadboard.webp" alt="Breadboard held in one hand, covered in colored jumper wires" width="818" height="900" loading="lazy"><figcaption>An early breadboard circuit</figcaption></figure></div>
-      <div class="more">
-        <details><summary>Rotating stage</summary><p>A working model of the turntable from the musical, with a custom PCB, Arduino code, 3D-printed parts and an infrared remote. I showed it at a student showcase, where it got one of the highest scores.</p></details>
-        <details><summary>Wireless charger</summary><p>A small power-transfer prototype, simulated in LTspice, analyzed in MATLAB and designed in Fusion 360. It charged a battery wirelessly from a power supply.</p></details>
-      </div>
-    </section>
+        <p class="hint">Scroll to fly in</p>
+        <div class="cap sr-only" data-t="53 58"><p>The entrance sign reads: California Polytechnic State University, San Luis Obispo. 2023–2027. My alma mater.</p></div>
+        <div class="cap" data-t="mem0"><h2>Breadboard circuit</h2><p>One of the first circuits I wired up.</p></div>
+        <div class="cap" data-t="mem1"><h2>3D-printed turbine</h2><p>Three serrated blades that turn.</p></div>
+        <div class="cap" data-t="mem2"><h2>Wireless charger</h2><p>Simulated in LTspice. It charged a battery.</p></div>
+        <div class="cap" data-t="mem3"><h2>Rotating stage</h2><p>A model of the <cite>Hamilton</cite> turntable, with my own board and Arduino code.</p></div>
+        <div class="cap" data-t="mem4"><h2>Rover battery board</h2><p>Redrew the schematic so the next student can follow it.</p></div>
+        <div class="cap" data-t="mem5"><h2>Chaos labs</h2><p>A dripping faucet, timed drop by drop, and two Chua circuits coupled together.</p></div>
+        <div class="cap" data-t="86 91"><h2>Intro to robotics</h2><p>This is where I learned robotics: kinematics, camera calibration and motion control, on a four-joint arm.</p></div>
+        <div class="cap" data-t="93.5 101"><h2>Work so far</h2><p>Nextstera Tech, 2024: sensor hardware for lithium-ion detection.<br>Real Tech Controls, 2026: test panels for industrial sensors.</p></div>
+        <div class="cap" data-t="103 106.5"><h2>Four projects</h2><p>Pick one and the arm will get it.</p></div>
+        <div class="cap" data-t="107.5 115"><h2>Ball-sorting robot arm</h2><p>It finds each ball with a camera and drops it in the bin for its color. 18 of 18 over three runs.</p></div>
+        <div class="cap" data-t="116 119"><h2>What’s next</h2><p>I’m looking for work in robotics, controls and embedded systems.</p>
+          <p class="links"><a class="main" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a><a href="mailto:david.rock613@gmail.com">Email</a><a href="https://github.com/DSR-byte" target="_blank" rel="noopener">GitHub</a></p></div>
 
-    <section class="scene" id="nextstera" data-set="2" aria-label="First hardware job">
-      <div class="stage"><canvas role="img" aria-label="3D render: the arm picks up a small sensor circuit board and tilts it toward you"></canvas>
-        <div class="cap"><h2>First hardware job</h2><p>In spring 2024 I was a hardware engineering intern at Nextstera Tech.</p></div>
-        <div class="cap"><h2>Build it, then test it</h2><p>I developed and tested sensor hardware for lithium-ion detection devices.</p></div>
-      </div>
-    </section>
-
-    <section class="scene" id="machines" data-set="3" aria-label="Machines that respond">
-      <div class="stage"><canvas role="img" aria-label="3D render: a round spice rack spins one jar to the front and the arm lifts it out"></canvas>
-        <div class="cap"><h2>Machines that respond</h2><p>Say a spice, and Smart Susan spins it to the front. I wrote the NFC, memory and display code on the STM32.</p></div>
-        <div class="cap"><h2>Sense, decide, act</h2><p>I also programmed an industrial controller to run three cooling fans from temperature.</p></div>
-      </div>
-    </section>
-    <section class="notes">
-      <div class="more">
-        <details><summary>Smart Susan spice rack</summary><p>EE 329 team project. I wrote the NFC (PN532 over I2C), EEPROM and LCD code. The EEPROM keeps each spice’s pull count through power loss. Voice accuracy came in under our 9/10 target, so that’s what I’d fix next.</p><p><a href="https://www.youtube.com/watch?v=h5VXSVu_5HY" target="_blank" rel="noopener">Watch the demo on YouTube</a></p></details>
-        <details><summary>Three-fan cooling control</summary><p>A temperature-controlled fan system on a Schneider Electric Modicon PLC, with automated sensing and hysteresis logic in Ladder Diagram and Function Block Diagram.</p></details>
-        <details><summary>Real Tech Controls, summer 2026</summary><p>I built sensor test panels, drilling PVC backplates and mounting industrial sensors and transmitters.</p></details>
-      </div>
-    </section>
-
-    <section class="scene" id="chaos" data-set="4" aria-label="Power and chaos">
-      <div class="stage"><canvas role="img" aria-label="3D render: the arm lifts a battery board while a double-scroll chaos curve draws itself in the air"></canvas>
-        <div class="cap"><h2>Power, made readable</h2><p>For Cal Poly’s Poly1Rover team, I rebuilt a hard-to-follow battery board schematic so the next person can pick it up.</p></div>
-        <div class="cap"><h2>Then, chaos</h2><p>I’m building two Chua circuits and connecting them to see if their chaos locks together.</p></div>
-      </div>
-    </section>
-    <section class="notes">
-      <div class="more">
-        <details><summary>Rover battery board</summary><p>I took over an older battery management system (BMS) PCB. I worked out what the board actually did and rebuilt it as a clearer, more reliable schematic, split into labeled sections with notes.</p></details>
-        <details><summary>Dripping faucet lab</summary><p>I timed falling drops with a photogate and used return maps and histograms to tell steady, alternating and irregular dripping apart.</p><p><a href="assets/Dripping_Faucet_Report.pdf" target="_blank" rel="noopener">Read the report (PDF)</a></p></details>
-        <details><summary>Coupled Chua circuits, in progress</summary><p>PHYS 4428 final project. I’m recreating results from two papers:</p><p><a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/1992/Archive/ERL-92-111.pdf" target="_blank" rel="noopener">Chua, Itoh, Kocarev &amp; Eckert, <cite>Chaos Synchronization in Chua’s Circuit</cite> (UC Berkeley, 1992)</a></p><p><a href="https://doi.org/10.36227/techrxiv.21030466.v2" target="_blank" rel="noopener">Nazarenko et al., <cite>Real-World Chaos-Based Cryptography Using Synchronised Chua Chaotic Circuits</cite> (TechRxiv, 2023)</a></p></details>
-      </div>
-    </section>
-
-    <section class="scene long" id="robots" data-set="5" aria-label="Robots that see">
-      <div class="stage"><canvas role="img" aria-label="3D render: the arm reaches for a tagged cube, lifts it and sets it down in a marked circle"></canvas>
-        <div class="cap"><h2>The camera finds the part</h2><p>An Intel RealSense D435 reads the printed tag and works out where the cube is.</p></div>
-        <div class="cap"><h2>The arm goes and gets it</h2><p>I wrote the kinematics in Python. Every target gets a reach check before the arm moves.</p></div>
-        <div class="cap"><h2>2.0 mm average error</h2><p>That is the mean camera-to-robot calibration error I measured. The control loop ran at 59&nbsp;Hz.</p></div>
-        <div class="cap"><h2>Next: the full cycle</h2><p>Approach, grasp, lift and place, chained into one run.</p></div>
-      </div>
-    </section>
-    <section class="notes">
-      <dl class="figs">
-        <div><dt>measured control loop</dt><dd>59 Hz</dd></div>
-        <div><dt>mean camera registration error</dt><dd>2.0 mm</dd></div>
-        <div><dt>to settle on a tag</dt><dd>~1.5 s</dd></div>
-        <div><dt>steady-state error</dt><dd>&lt; 6 mm</dd></div>
-      </dl>
-      <div class="split">
-        <figure><img src="assets/journey/calibration.webp" alt="Labeled picture of the calibration setup: laptop, 12-tag AprilTag board and Intel RealSense camera" width="1200" height="800" loading="lazy"><figcaption>The calibration setup, labeled</figcaption></figure>
-        <div class="more">
-          <details open><summary>How it works</summary><p>My EE 4471 final project uses a 4-DOF OpenManipulator-X. PnP gives the tag pose, PID acts on the position error, and a Jacobian pseudoinverse turns that into joint velocities.</p></details>
-          <details><summary>Safety</summary><p>Joint speeds are capped at ±45°/s and zeroed whenever the tag drops out.</p></details>
-          <details><summary>The course behind it</summary><p>EE 4470, Vision-Based Robotic Manipulation: frames and transforms, DH parameters, forward and inverse kinematics, camera calibration and visual servoing.</p></details>
+        <div class="picks" role="group" aria-label="Pick a project">
+          <button type="button" data-item="0" data-story="plc">PLC fan cooling</button>
+          <button type="button" data-item="1" data-story="arm">Ball sorter</button>
+          <button type="button" data-item="2" data-story="snosense">SnoSense</button>
+          <button type="button" data-item="3" data-story="susan">Smart Susan</button>
         </div>
       </div>
+      <i id="shelf"></i>
     </section>
 
-    <section class="scene" id="next" data-set="6" aria-label="What’s next">
-      <div class="stage"><canvas role="img" aria-label="3D render: the arm picks up David’s résumé and holds it out to you"></canvas>
-        <div class="cap"><h2>What’s next</h2><p>I graduate in 2027 with a B.S. in Electrical Engineering.</p></div>
-        <div class="cap"><h2>Here’s my résumé</h2><p>I’m looking for work in robotics, controls and embedded systems.</p></div>
-      </div>
+    <section class="wrap" id="projects">
+      <h2 class="big">Projects</h2>
+      <article id="arm">
+        <h3>Ball-sorting robot arm</h3>
+        <p class="meta">EE 4471 final project, fall 2026. Team of three.</p>
+        <div class="story">
+          <p>The arm had to find colored balls on a table, pick them up in a set order and drop each one in the bin for its color, with nobody helping.</p>
+          <p>I did the vision: finding each ball and giving the arm its position. A depth camera takes five frames, and the code uses the median so one bad reading can’t move the target. Checked against a ruler, positions were off by 5.0 mm on average and 9.5 mm at worst. The balls are 15 mm in radius, so the grasp had to tolerate some error.</p>
+          <p>Grasping was the hard part for the team. One fixed gripper angle missed balls close to the base or far out, so we made the angle depend on where the ball sat. The arm also stopped a few millimeters short until we added an integral term to the controller.</p>
+          <p>In three full runs it sorted 18 of 18 balls, at about 13 seconds each. Next we’d track a ball while it moves.</p>
+          <p><a href="https://youtube.com/shorts/jz3ihxBeXCk" target="_blank" rel="noopener">Watch the arm sort</a></p>
+        </div>
+        <figure><img src="assets/journey/calibration.webp" alt="Labeled picture of the calibration setup: laptop, 12-tag AprilTag board and Intel RealSense camera" width="1200" height="800" loading="lazy"><figcaption>The camera calibration setup, labeled</figcaption></figure>
+      </article>
+      <article id="snosense">
+        <h3>SnoSense</h3>
+        <p class="meta">Senior project, 2026 to 2027. Team of three. Designed, not built yet.</p>
+        <div class="story">
+          <p>The owner of a remote house wants to know if the driveway is passable before making the trip. That takes two numbers: the snow depth, and the height of the bank the plow leaves at the end of the driveway.</p>
+          <p>We chose a scanning LiDAR that mounts in the porch light socket. The bank is 47 feet away and the beam reaches it almost flat, so one degree of error changes the height by almost 10 inches. Our target is 2 inches, so an encoder measures the angle directly.</p>
+          <p>My part is communications: the web dashboard and the link to the device. The house pays for internet by the megabyte, and power can be out for a week. So the device keeps its Wi-Fi off, wakes every three minutes and asks the server if anyone wants a reading.</p>
+          <p>I tested that link with an ESP32 on a phone hotspot, sending made-up readings to the live site. Each check used 5.4 KB, which works out to 2.6 MB a day against a 20 MB limit. Next we build the board and connect the real sensor.</p>
+        </div>
+      </article>
+      <article id="susan">
+        <h3>Smart Susan</h3>
+        <p class="meta">EE 329 project, spring 2026. Team of three.</p>
+        <div class="story">
+          <p>Smart Susan is a spice rack that finds the jar for you. You press a button and say a spice, and it turns that jar to the front.</p>
+          <p>I wired and programmed three parts on an STM32 microcontroller: the NFC reader that identifies each jar by its tag, the memory that counts how often each spice is used, and the display that shows the name and count. The counts had to survive a power cut, so I tested that by pulling power and reading them back. They matched every time.</p>
+          <p>We got each part working alone before combining them, which made faults easier to find. My teammates built the voice recognition, the motor drive and the 3D-printed rack.</p>
+          <p>Voice recognition was the weak point. Our target was 9 out of 10 spices recognized, and we missed it. The rest worked: the motor turned the fully loaded rack without stalling. Voice accuracy is what I’d fix first.</p>
+          <p><a href="https://www.youtube.com/watch?v=h5VXSVu_5HY" target="_blank" rel="noopener">Watch the demo</a></p>
+        </div>
+      </article>
+      <article id="plc">
+        <h3>PLC fan cooling</h3>
+        <p class="meta">Schneider Electric Modicon PLC</p>
+        <div class="story">
+          <p>I programmed a Schneider Electric Modicon PLC to control three cooling fans from a temperature reading. The logic uses hysteresis: the fans switch on at one temperature and off at a lower one, so they don’t flicker on and off around a single setpoint. I wrote it in Ladder Diagram and Function Block Diagram.</p>
+        </div>
+      </article>
     </section>
-    <section class="contact" id="contact">
-      <h2>Let’s build something that works.</h2>
-      <p class="links"><a class="main" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Open résumé</a><a href="mailto:david.rock613@gmail.com">david.rock613@gmail.com</a><a href="https://github.com/DSR-byte" target="_blank" rel="noopener">GitHub</a></p>
-      <h3>What I work with</h3>
-      <dl class="kit">
+
+    <section class="wrap" id="small">
+      <h2>Smaller projects</h2>
+      <dl class="list">
+        <div><dt>Breadboard circuit</dt><dd>One of the first circuits I wired up.</dd></div>
+        <div><dt>3D-printed turbine</dt><dd>Three serrated blades that turn.</dd></div>
+        <div><dt>Wireless charger</dt><dd>Simulated in LTspice. It charged a battery.</dd></div>
+        <div><dt>Rotating stage</dt><dd>A model of the <cite>Hamilton</cite> turntable, with my own circuit board and Arduino code.</dd></div>
+        <div><dt>Rover battery board</dt><dd>Redrew the schematic so the next student can follow it.</dd></div>
+        <div><dt>Dripping faucet lab</dt><dd>Timed falling drops to see when a steady drip turns irregular. <a href="assets/Dripping_Faucet_Report.pdf" target="_blank" rel="noopener">Read the report (PDF)</a></dd></div>
+        <div><dt>Chua circuits</dt><dd>Two chaotic circuits, coupled to see if they synchronize. Based on papers by <a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/1992/Archive/ERL-92-111.pdf" target="_blank" rel="noopener">Chua et al. (1992)</a> and <a href="https://doi.org/10.36227/techrxiv.21030466.v2" target="_blank" rel="noopener">Nazarenko et al. (2023)</a>.</dd></div>
+      </dl>
+      <div class="photos"><figure><img src="assets/journey/turbine.webp" alt="White 3D-printed turbine with three serrated blades" width="1200" height="681" loading="lazy"><figcaption>The real turbine</figcaption></figure><figure><img src="assets/journey/breadboard.webp" alt="Breadboard held in one hand, covered in colored jumper wires" width="818" height="900" loading="lazy"><figcaption>An early breadboard circuit</figcaption></figure></div>
+    </section>
+
+    <section class="wrap" id="work">
+      <h2>Work</h2>
+      <dl class="list">
+        <div><dt>Real Tech Controls, summer 2026</dt><dd>Built test panels for industrial sensors.</dd></div>
+        <div><dt>Nextstera Tech, spring 2024</dt><dd>Built and tested sensor hardware for lithium-ion detection.</dd></div>
+      </dl>
+      <h2>What I work with</h2>
+      <dl class="list">
         <div><dt>Controls and motion</dt><dd>Forward and inverse kinematics, Jacobians, visual servoing, PID tuning, coordinate transforms, trajectory planning</dd></div>
         <div><dt>Software</dt><dd>Python, MATLAB, Simulink, C, SystemVerilog, Vivado</dd></div>
         <div><dt>Hardware</dt><dd>OpenManipulator-X, DYNAMIXEL actuators, Intel RealSense D435, AprilTags, STM32, NFC, PLCs, bench test equipment</dd></div>
       </dl>
     </section>
+
+    <section class="wrap" id="contact">
+      <h2 class="big">Contact</h2>
+      <p>I’m looking for work in robotics, controls and embedded systems.</p>
+      <p class="links"><a class="main" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a><a href="mailto:david.rock613@gmail.com">david.rock613@gmail.com</a><a href="https://github.com/DSR-byte" target="_blank" rel="noopener">GitHub</a></p>
+    </section>
   </main>
-  <footer><span>© 2026 David Rock</span><span>The 3D scenes are renders, not photos. Arm model: <a href="https://github.com/ROBOTIS-GIT/open_manipulator" target="_blank" rel="noopener">ROBOTIS</a>, Apache 2.0.</span><a href="#top">Back to top</a></footer>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <button type="button" class="close">Put it back</button>
+    <h2 id="panel-title"></h2>
+    <div class="body"></div>
+  </dialog>
+
+  <footer><span>© 2026 David Rock</span><span>The 3D scenes are renders, not photos. Campus map data © OpenStreetMap contributors, Overture Maps Foundation. Terrain: Mapzen Terrain Tiles. Contains modified Copernicus Sentinel data 2025. Arm model: <a href="https://github.com/ROBOTIS-GIT/open_manipulator" target="_blank" rel="noopener">ROBOTIS</a>, Apache 2.0.</span><a href="#top">Back to top</a></footer>
   <script src="journey.js"></script>
 </body>
 </html>
