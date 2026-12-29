@@ -2,8 +2,8 @@
 {
   // Rendered stretches of the shot: [from, to, frames]. Must match the files in assets/shot.
   const PARTS = [[0, 9, 28], [9, 20, 20], [20, 45, 44], [45, 55, 28], [55, 64, 24], [64, 84, 68], [84, 88, 14], [88, 94.5, 18], [94.5, 105, 26], [105, 118, 44]];
-  // Scroll plan: [screens of scrolling, shot time reached]. A repeated time is a pause.
-  const PLAN = [[.15, 0], [2, 20], [1.7, 45], [1, 55], [.8, 55], [1, 64], [4.6, 84], [.5, 88], [.8, 88], [.9, 94.5], [1.3, 105], [1.2, 105], [2.4, 118], [.35, 118]];
+  // How long each stretch takes, in seconds of travel: [length, shot time reached].
+  const PLAN = [[2, 20], [1.7, 45], [1, 55], [1, 64], [4.6, 84], [.5, 88], [.9, 94.5], [1.3, 105], [3.3, 118]];
   // When each hallway memory is the one in view.
   const MEMORIES = [[65.6, 68.2], [68.2, 71], [71, 73.9], [73.9, 76.9], [76.9, 79.8], [79.8, 82.6]];
   // Where the shelf items sit in the frame at the shelf stop: [x, top, bottom], as fractions.
@@ -12,6 +12,8 @@
     wide: [[.327, .422, .563], [.442, .422, .563], [.558, .422, .563], [.673, .422, .563]],
   };
   const SHELF_TIME = 105, CLIP = 24, END = 118;
+  // One scroll goes from one stop to the next: title, entrance, each hallway memory, lab door, lab, shelf, arm. The end card follows.
+  const STOPS = [0, 55, ...MEMORIES.map(m => (m[0] + m[1]) / 2), 88, 97, SHELF_TIME, END];
 
   const $ = s => document.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -34,21 +36,20 @@
     return { el, a, b };
   });
 
-  /* ---- scroll position to shot time ---- */
-  const total = PLAN.reduce((s, p) => s + p[0], 0);
-  shot.style.height = (total + 1) * 100 + 'vh';
-  function timeAt(p) {
-    let s = p * total, from = 0;
-    for (const [len, to] of PLAN) {
-      if (s <= len) return from + (to - from) * s / len;
-      s -= len; from = to;
-    }
-    return END;
-  }
-  let shelfStart = 0;
-  for (const [len, to] of PLAN) { shelfStart += len; if (to === SHELF_TIME) break; }
-  $('#shelf').style.top = (shelfStart + .4) * 100 + 'vh';
-  $('#shelf').style.scrollMarginTop = 0;
+  /* ---- scroll position to shot time ----
+     Every stop is one screen of scrolling after the last, so stop n sits at n screens. */
+  shot.style.height = STOPS.length * 100 + 'vh';
+  const convert = (v, from, to) => {
+    let a = [0, 0], b = a;
+    for (const [len, t] of PLAN) { a = b; b = [a[0] + len, t]; if (v <= b[from]) break; }
+    return a[to] + (b[to] - a[to]) * clamp((v - a[from]) / (b[from] - a[from]));
+  };
+  const travel = STOPS.map(t => convert(t, 1, 0));
+  const timeAt = n => {
+    const i = clamp(Math.floor(n), 0, STOPS.length - 2);
+    return convert(travel[i] + (travel[i + 1] - travel[i]) * clamp(n - i), 0, 1);
+  };
+  $('#shelf').style.top = STOPS.indexOf(SHELF_TIME) * 100 + 'vh';
 
   /* ---- frames ---- */
   let kind, frames, clips, run = 0;
@@ -132,10 +133,9 @@
   /* ---- scrubbing ---- */
   let running = false;
   function step() {
-    const r = shot.getBoundingClientRect(), t = timeAt(clamp(-r.top / (r.height - stage.clientHeight)));
+    const r = shot.getBoundingClientRect(), t = timeAt(-r.top / stage.clientHeight);
     // Reduced motion: jump between stops instead of moving the camera.
-    const stops = [0, 55, ...MEMORIES.map(m => (m[0] + m[1]) / 2), 88, SHELF_TIME, END];
-    const goal = frameAt(still.matches ? stops.filter(s => s <= t + 3).pop() : t);
+    const goal = frameAt(still.matches ? STOPS.filter(s => s <= t + 3).pop() : t);
     if (goal !== cur) heading = goal > cur ? 1 : -1;
     cur = still.matches ? goal : cur + (goal - cur) * .16;
     if (Math.abs(goal - cur) < .05) cur = goal;
@@ -151,6 +151,83 @@
     if (running) requestAnimationFrame(step);
   }
   const kick = () => { if (!running) { running = true; requestAnimationFrame(step); } };
+
+  /* ---- one scroll, one stop ---- */
+  const CARD = STOPS.length; // the end card comes after the last stop
+  const screen = () => stage.clientHeight || innerHeight;
+  const here = () => scrollY / screen();
+  const jump = y => scrollTo({ top: y, behavior: 'instant' });
+  let flying = false, stop = 0;
+  function go(n) {
+    n = clamp(n, 0, CARD);
+    if (flying) return;
+    const from = scrollY, to = n * screen(), i = Math.min(stop, n), near = Math.abs(n - stop) === 1;
+    stop = n;
+    if (Math.abs(to - from) < 1) return;
+    if (still.matches || !near) {
+      // No flight to wait for, so pause briefly instead: one spin of the wheel is still one stop.
+      flying = true; setTimeout(() => { flying = false; }, 600);
+      return jump(to);
+    }
+    const ms = 1000 * (i + 1 < CARD ? Math.max(1.1, .95 * (travel[i + 1] - travel[i])) : .9), t0 = performance.now();
+    flying = true;
+    const tick = t => {
+      const k = clamp((t - t0) / ms);
+      jump(from + (stop * screen() - from) * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2));
+      if (k < 1) requestAnimationFrame(tick); else flying = false;
+    };
+    requestAnimationFrame(tick);
+  }
+  // On the end card the page scrolls normally if the card is taller than the screen.
+  const free = down => stop === CARD && (down || here() > CARD + .01);
+  const idle = () => ready && !held && !flying;
+
+  // A trackpad keeps sending ever smaller events after the fingers lift. Those must not count as another scroll.
+  let wheelAt = 0, wheelSize = 0, wheelSum = 0;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || held || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const down = e.deltaY > 0;
+    if (ready && !flying && free(down)) return;
+    e.preventDefault();
+    const size = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), gap = e.timeStamp - wheelAt;
+    const fresh = gap > 180 || size > wheelSize * 1.4 + 4 || (size === wheelSize && size >= 50);
+    if (gap > 180 || Math.sign(wheelSum) !== Math.sign(e.deltaY)) wheelSum = 0;
+    wheelAt = e.timeStamp; wheelSize = size;
+    if (!idle()) { wheelSum = 0; return; }
+    if (!fresh && !wheelSum) return;
+    wheelSum += e.deltaY < 0 ? -size : size;
+    if (Math.abs(wheelSum) >= 12) { wheelSum = 0; go(stop + (down ? 1 : -1)); }
+  }, { passive: false });
+
+  let touch = null;
+  addEventListener('touchstart', e => { touch = e.touches.length === 1 && !held ? { y: e.touches[0].clientY } : null; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!touch || held || e.touches.length > 1 || !e.cancelable) return;
+    const dy = touch.y - e.touches[0].clientY;
+    if (touch.free ??= ready && !flying && free(dy > 0)) return;
+    e.preventDefault();
+    if (!touch.used && Math.abs(dy) > 24 && idle()) { touch.used = true; go(stop + (dy > 0 ? 1 : -1)); }
+  }, { passive: false });
+
+  addEventListener('keydown', e => {
+    if (held || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === ' ' && e.target.closest?.('a, button')) return;
+    const by = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1, Home: -CARD, End: CARD }[e.key];
+    if (!by || (idle() && free(by > 0) && Math.abs(by) === 1)) return;
+    e.preventDefault();
+    if (idle() && !e.repeat) go(stop + by);
+  });
+
+  // The scrollbar, a skip link or a reload can land between stops: finish at the closest one.
+  let landing;
+  addEventListener('scroll', () => {
+    clearTimeout(landing);
+    if (!flying) landing = setTimeout(() => {
+      if (flying || held) return;
+      stop = clamp(Math.round(here()), 0, CARD);
+      if (here() < CARD) { const to = stop * screen(); if (Math.abs(scrollY - to) > 1) scrollTo({ top: to, behavior: still.matches ? 'instant' : 'smooth' }); }
+    }, 160);
+  }, { passive: true });
 
   /* ---- shelf ---- */
   function placePicks() {
@@ -205,10 +282,14 @@
 
   /* ---- start ---- */
   hold(); load();
+  let sized = false;
   new ResizeObserver(() => {
     const d = Math.min(devicePixelRatio || 1, 2);
     canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d;
     shown = null; redraw(); kick();
+    // Turning a phone or resizing a window changes the length of the page: stay at the same stop.
+    if (sized && !flying && stop < CARD) jump(stop * screen());
+    sized = true;
   }).observe(canvas);
   wide.addEventListener('change', () => { shown = null; load(); kick(); });
   addEventListener('scroll', kick, { passive: true });

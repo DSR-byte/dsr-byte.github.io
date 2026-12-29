@@ -2,8 +2,9 @@
 :root{color-scheme:dark;--bg:#050d18;--panel:#0b1a2b;--ink:#f4f7f5;--soft:#bccad5;--lime:#c8f073;--line:#22384c;--gut:max(5vw,20px)}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg);scroll-padding-top:80px}
+html{overscroll-behavior-y:none}
 html.held,html.loading{overflow:hidden}
-html.loading .stage{touch-action:none}
+.stage{touch-action:pinch-zoom}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.025em;margin:0;text-wrap:balance}
 p,dl,dd,figure{margin:0}
@@ -86,3 +87,4 @@ footer{margin-top:40px;text-align:center;color:var(--soft);font-size:13px;line-h
   @keyframes up{from{transform:translateX(40px);opacity:0}}
 }
 @media(prefers-reduced-motion:reduce){.cap,.picks,.hint,.stage canvas{transition:none}#panel[open]{animation:none}}
+@media(max-height:480px){.picks button{font-size:12px}.picks button span{padding:7px 8px}}
