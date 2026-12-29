@@ -48,7 +48,15 @@
      Files are fetched as blobs, decoded off the main thread around the current spot, and drawn with WebGL.
      Between two rendered frames, the motion map says where each pixel came from and where it goes, so the
      camera moves smoothly at any scroll speed. Without WebGL the nearest frame is drawn instead. */
-  const fetchBlob = url => fetch(url).then(r => r.ok ? r.blob() : Promise.reject(r.status));
+  const get = url => fetch(url, { signal: AbortSignal.timeout?.(60000) }).then(r => r.ok ? r : Promise.reject(r.status));
+  const fetchOnce = url => get(url).then(r => r.blob());
+  // One dropped connection must not leave a hole, so failed files are asked for again.
+  const fetchBlob = async url => {
+    for (const wait of [500, 2000, 5000, 15000]) {
+      try { return await fetchOnce(url); } catch { await new Promise(done => setTimeout(done, wait)); }
+    }
+    return fetchOnce(url);
+  };
   const LAST = TIMES.length - 1, SHELF_FRAME = TIMES.indexOf(SHELF_TIME);
   let kind, scales, files = new Map(), run = 0, saver = navigator.connection?.saveData;
   const dir = () => `assets/shot/${kind}/`;
