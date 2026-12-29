@@ -18,6 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="journey.css">
   <noscript><style>#shot{height:100vh}.cap,.picks,.hint{display:none}#stories{display:block}</style></noscript>
+  <script>document.documentElement.classList.add('loading')</script>
 </head>
 <body>
   <a class="skip" href="#shelf">Skip to the projects</a>
@@ -39,6 +40,7 @@
         <canvas aria-hidden="true"></canvas>
 
         <p class="hint">Scroll to fly in</p>
+        <div class="loading-bar" role="progressbar" aria-label="Loading the tour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">Loading <b>0%</b><i></i></div>
         <div class="cap sr-only" data-t="53 58"><p>The entrance sign reads: California Polytechnic State University, San Luis Obispo. 2023–2027. My alma mater.</p></div>
         <div class="cap" data-t="mem0"><h2>Breadboard circuit</h2><p>One of the first circuits I wired up.</p></div>
         <div class="cap" data-t="mem1"><h2>3D-printed turbine</h2><p>Three serrated blades that turn.</p></div>
@@ -122,6 +124,6 @@
     <div class="body"></div>
   </dialog>
 
-  <script src="journey.js"></script>
+  <script src="journey.js" onerror="document.documentElement.classList.remove('loading')"></script>
 </body>
 </html>

@@ -1,12 +1,9 @@
 // One continuous, pre-rendered camera move, scrubbed by scroll. Shot time runs from 0 to 118.
 {
-  // Shot time of every rendered frame, and how many steps lead to the next one. The steps between are built from
-  // the renders. All of them are numbered together: assets/shot/<kind>/n.webp, with the motion to the next in m<n>.webp.
-  const RENDERED = [0, 0.3215, 0.643, 0.9645, 1.286, 1.6075, 1.929, 2.25, 2.571, 2.8925, 3.214, 3.5355, 3.857, 4.1785, 4.5, 4.8215, 5.143, 5.4645, 5.786, 6.1075, 6.429, 7.071, 7.714, 8.357, 9, 10.1, 11.2, 12.3, 13.4, 14.5, 15.6, 16.7, 17.8, 18.9, 20, 21.136, 22.273, 23.409, 24.545, 25.682, 26.818, 27.955, 29.091, 30.227, 31.364, 32.5, 33.636, 34.773, 35.909, 37.045, 38.182, 39.318, 40.455, 41.591, 42.727, 43.864, 45, 45.714, 46.429, 47.143, 47.857, 48.571, 49.286, 50, 50.714, 51.429, 52.143, 52.857, 53.571, 54.286, 55, 55.375, 55.75, 56.125, 56.5, 56.875, 57.25, 57.625, 58, 58.375, 58.75, 59.125, 59.5, 59.875, 60.25, 60.625, 61, 61.375, 61.75, 62.125, 62.5, 62.875, 63.25, 63.625, 64, 64.294, 64.588, 64.882, 65.176, 65.4705, 65.765, 66.059, 66.353, 66.647, 66.941, 67.235, 67.529, 67.8235, 68.118, 68.412, 68.706, 69, 69.294, 69.588, 69.882, 70.1765, 70.471, 70.765, 71.059, 71.353, 71.647, 71.941, 72.235, 72.5295, 72.824, 73.118, 73.412, 73.706, 74, 74.294, 74.588, 74.882, 75.176, 75.4705, 75.765, 76.059, 76.353, 76.647, 76.941, 77.235, 77.529, 77.8235, 78.118, 78.412, 78.706, 79, 79.294, 79.588, 79.882, 80.1765, 80.471, 80.765, 81.059, 81.353, 81.647, 81.941, 82.235, 82.5295, 82.824, 83.118, 83.412, 83.706, 84, 84.571, 85.143, 85.714, 86.286, 86.857, 87.429, 88, 88.722, 89.444, 90.167, 90.889, 91.611, 92.333, 93.056, 93.778, 94.5, 95.308, 96.115, 96.923, 97.731, 98.538, 99.346, 100.154, 100.962, 101.769, 102.577, 103.385, 104.192, 105, 105.2955, 105.591, 105.8865, 106.182, 106.4775, 106.773, 107.0685, 107.364, 107.6595, 107.955, 108.25, 108.545, 108.8405, 109.136, 109.4315, 109.727, 110.0225, 110.318, 110.6135, 110.909, 111.2045, 111.5, 111.7955, 112.091, 112.3865, 112.682, 112.9775, 113.273, 113.5685, 113.864, 114.1595, 114.455, 114.75, 115.045, 115.3405, 115.636, 115.9315, 116.227, 116.5225, 116.818, 117.1135, 117.409, 117.7045, 118];
-  const STEPS = '1222244444444444444111111111111111111111111111122222222222224442224442111222222244444422224422242222222222444442222244444422224444442224444422222244444222244444224444221111244444422222224444444444444444444444444444444444444444444444444';
-  const TIMES = [...STEPS].flatMap((n, i) => Array.from({ length: +n }, (_, k) => RENDERED[i] + (RENDERED[i + 1] - RENDERED[i]) * k / n)).concat(RENDERED.at(-1));
-  // Scroll plan: [screens of scrolling, shot time reached]. A repeated time is a pause.
-  const PLAN = [[.15, 0], [2, 20], [1.7, 45], [1, 55], [.8, 55], [1, 64], [4.6, 84], [.5, 88], [.8, 88], [.9, 94.5], [1.3, 105], [1.2, 105], [2.4, 118], [.35, 118]];
+  // Rendered stretches of the shot: [from, to, frames]. Must match the files in assets/shot.
+  const PARTS = [[0, 9, 28], [9, 20, 20], [20, 45, 44], [45, 55, 28], [55, 64, 24], [64, 84, 68], [84, 88, 14], [88, 94.5, 18], [94.5, 105, 26], [105, 118, 44]];
+  // How long each stretch takes, in seconds of travel: [length, shot time reached].
+  const PLAN = [[2, 20], [1.7, 45], [1, 55], [1, 64], [4.6, 84], [.5, 88], [.9, 94.5], [1.3, 105], [3.3, 118]];
   // When each hallway memory is the one in view.
   const MEMORIES = [[65.6, 68.2], [68.2, 71], [71, 73.9], [73.9, 76.9], [76.9, 79.8], [79.8, 82.6]];
   // Where the shelf items sit in the frame at the shelf stop: [x, top, bottom], as fractions.
@@ -14,223 +11,223 @@
     tall: [[.209, .465, .529], [.402, .465, .529], [.598, .465, .529], [.791, .465, .529]],
     wide: [[.327, .422, .563], [.442, .422, .563], [.558, .422, .563], [.673, .422, .563]],
   };
-  const SHELF_TIME = 105, CLIP = 48, END = 118;
+  const SHELF_TIME = 105, CLIP = 24, END = 118;
+  // One scroll goes from one stop to the next: title, entrance, each hallway memory, lab door, lab, shelf, arm. The end card follows.
+  const STOPS = [0, 55, ...MEMORIES.map(m => (m[0] + m[1]) / 2), 88, 97, SHELF_TIME, END];
 
   const $ = s => document.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const pad = (n, w) => String(n).padStart(w, '0');
   const wide = matchMedia('(min-aspect-ratio: 9/10)'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const shot = $('#shot'), stage = $('.stage'), canvas = $('.stage canvas');
+  const shot = $('#shot'), stage = $('.stage'), canvas = $('.stage canvas'), ctx = canvas.getContext('2d');
   const picks = $('.picks'), panel = $('#panel'), hint = $('.hint');
+
+  const times = [0];
+  for (const [a, b, n] of PARTS) for (let k = 1; k <= n; k++) times.push(a + (b - a) * k / n);
+  const LAST = times.length - 1;
+  const frameAt = t => {
+    let i = times.findIndex(x => x >= t);
+    if (i < 0) return LAST;
+    return i && times[i] > t ? i - 1 + (t - times[i - 1]) / (times[i] - times[i - 1]) : i;
+  };
 
   const caps = [...document.querySelectorAll('.cap')].map(el => {
     const v = el.dataset.t, [a, b] = v.startsWith('mem') ? MEMORIES[+v.slice(3)] : v.split(' ').map(Number);
     return { el, a, b };
   });
 
-  /* ---- scroll position to shot time ---- */
-  const total = PLAN.reduce((s, p) => s + p[0], 0);
-  shot.style.height = (total + 1) * 100 + 'vh';
-  function timeAt(p) {
-    let s = p * total, from = 0;
-    for (const [len, to] of PLAN) {
-      if (s <= len) return from + (to - from) * s / len;
-      s -= len; from = to;
-    }
-    return END;
-  }
-  let shelfStart = 0;
-  for (const [len, to] of PLAN) { shelfStart += len; if (to === SHELF_TIME) break; }
-  $('#shelf').style.top = (shelfStart + .4) * 100 + 'vh';
-  $('#shelf').style.scrollMarginTop = 0;
+  /* ---- scroll position to shot time ----
+     Every stop is one screen of scrolling after the last, so stop n sits at n screens. */
+  shot.style.height = STOPS.length * 100 + 'vh';
+  const convert = (v, from, to) => {
+    let a = [0, 0], b = a;
+    for (const [len, t] of PLAN) { a = b; b = [a[0] + len, t]; if (v <= b[from]) break; }
+    return a[to] + (b[to] - a[to]) * clamp((v - a[from]) / (b[from] - a[from]));
+  };
+  const travel = STOPS.map(t => convert(t, 1, 0));
+  const timeAt = n => {
+    const i = clamp(Math.floor(n), 0, STOPS.length - 2);
+    return convert(travel[i] + (travel[i + 1] - travel[i]) * clamp(n - i), 0, 1);
+  };
+  $('#shelf').style.top = STOPS.indexOf(SHELF_TIME) * 100 + 'vh';
 
-  /* ---- frames ----
-     Files are fetched as blobs, decoded off the main thread around the current spot, and drawn with WebGL.
-     Between two rendered frames, the motion map says where each pixel came from and where it goes, so the
-     camera moves smoothly at any scroll speed. Without WebGL the nearest frame is drawn instead. */
-  const fetchBlob = url => fetch(url).then(r => r.ok ? r.blob() : Promise.reject(r.status));
-  const LAST = TIMES.length - 1, SHELF_FRAME = TIMES.indexOf(SHELF_TIME);
-  let kind, scales, files = new Map(), run = 0, saver = navigator.connection?.saveData;
-  const dir = () => `assets/shot/${kind}/`;
-  // A track is a strip of frames: the main shot, or one grab clip, which starts from the shelf frame.
-  const shotTrack = { last: LAST, frame: i => `${dir()}${pad(i, 3)}.webp`, motion: i => `${dir()}m${pad(i, 3)}.webp`, scale: i => scales?.[i] };
-  // A grab plays fast and has enough frames of its own, so it needs no motion maps.
-  const clipTrack = n => ({ last: CLIP, frame: i => i ? `${dir()}item${n}/${pad(i, 2)}.webp` : shotTrack.frame(SHELF_FRAME), scale: () => null });
-  const clipTracks = [0, 1, 2, 3].map(clipTrack);
+  /* ---- frames ---- */
+  let kind, frames, clips, run = 0;
+  // One dropped connection must not leave a hole, so failed files are asked for again.
+  const get = (src, list, i, job, tries = 0) => new Promise(done => {
+    const img = new Image();
+    img.onload = () => { if (job === run) { list[i] = img; redraw(); } done(); };
+    img.onerror = () => tries < 4 && job === run
+      ? setTimeout(() => get(src, list, i, job, tries + 1).then(done), [500, 2000, 5000, 10000][tries])
+      : done();
+    img.src = src;
+  });
 
-  const file = url => { let f = files.get(url); if (!f) files.set(url, f = { url, used: 0 }); return f; };
-  const fetchFile = url => {
-    const f = file(url);
-    return f.asked ||= fetchBlob(url).then(b => { f.blob = b; wake(); }, () => { f.asked = null; });
+  /* ---- loading ----
+     Scrolling is held until every frame of the tour has arrived. On a very slow or broken connection it opens
+     after 45 seconds, as soon as a quarter of the frames are in, so nobody gets stuck. */
+  const root = document.documentElement, bar = $('.loading-bar');
+  let ready = false;
+  const open = () => {
+    if (ready) return;
+    ready = true; root.classList.remove('loading'); kick();
+    for (let k = 0; k < 4; k++) loadClip(k);
+  };
+  const hold = () => {
+    // Someone who reloads at the end card has nothing to wait for.
+    if (scrollY > shot.offsetHeight - innerHeight / 2) { ready = true; root.classList.remove('loading'); }
+  };
+  const progress = (done, all) => {
+    const pct = Math.floor(done / all * 100);
+    bar.style.setProperty('--p', done / all); bar.setAttribute('aria-valuenow', pct);
+    bar.querySelector('b').textContent = pct + '%';
   };
 
   // Coarse frames load first so any scroll speed shows something, then the gaps fill in, nearest first.
   function load() {
-    kind = wide.matches ? 'wide' : 'tall';
-    files.forEach(f => f.tex && surface.free(f.tex)); files = new Map(); shown = null; scales = null;
-    clipsAsked = [];
-    const job = ++run;
-    const pool = (left, workers) => {
-      const next = async () => {
-        while (left.length && job === run) {
-          let best = 0, score = Infinity;
-          const here = place(cur);
-          left.forEach(([, i, rank], k) => { const s = rank * 60 + Math.abs(i - here); if (s < score) { score = s; best = k; } });
-          await fetchFile(left.splice(best, 1)[0][0]);
-        }
-      };
-      for (let k = 0; k < workers; k++) next();
-    };
-    // On a data saver connection, load a quarter of the frames and no motion maps.
-    pool(TIMES.map((_, i) => [shotTrack.frame(i), i, i % 16 ? i % 4 ? 2 : 1 : 0]).filter(([, i]) => !saver || i % 4 === 0 || i === LAST), 5);
-    if (saver || !surface.warps) return;
-    fetchBlob(`${dir()}motion.json`).then(b => b.text()).then(t => {
-      if (job !== run) return;
-      scales = JSON.parse(t); wake();
-      pool(scales.map((_, i) => [shotTrack.motion(i), i + .5, 1]), 3);
-    }, () => {});
-  }
-  let clipsAsked = [];
-  const loadClip = n => clipsAsked[n] ||= Promise.all([...Array(CLIP).keys()].map(k => fetchFile(clipTracks[n].frame(k + 1))));
-
-  /* ---- drawing ---- */
-  const VERT = 'attribute vec2 p;uniform vec4 box;varying vec2 v;void main(){v=p*box.xy+box.zw;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1);}';
-  // t: how far between frames a and b. m: where each pixel moves from a to b, scaled by s.
-  const FRAG = `precision highp float;varying vec2 v;uniform sampler2D a,b,m;uniform float t;uniform vec2 s;
-    void main(){
-      vec2 d=(texture2D(m,v).xy*255.-128.)/127.*s;
-      gl_FragColor=t>0.?mix(texture2D(a,v-d*t),texture2D(b,v+d*(1.-t)),t):texture2D(a,v);
-    }`;
-  function webgl() {
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'high-performance' });
-    if (!gl) return null;
-    let at;
-    const setup = () => {
-      const prog = gl.createProgram();
-      for (const [type, code] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
-        const sh = gl.createShader(type); gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(prog, sh);
+    kind = wide.matches ? 'wide' : 'tall'; frames = []; clips = [[], [], [], []];
+    const job = ++run, rank = i => i % 16 ? i % 4 ? i % 2 ? 3 : 2 : 1 : 0;
+    // On a data saver connection, skip the in-between frames.
+    const left = times.map((_, i) => i).filter(i => !navigator.connection?.saveData || i % 2 === 0);
+    const all = left.length, began = performance.now();
+    let done = 0;
+    const next = async () => {
+      while (left.length && job === run) {
+        let best = 0, score = Infinity;
+        left.forEach((i, k) => { const s = rank(i) * 60 + Math.abs(i - cur); if (s < score) { score = s; best = k; } });
+        const i = left.splice(best, 1)[0];
+        await get(`assets/shot/${kind}/${pad(i, 3)}.webp`, frames, i, job);
+        if (job !== run) return;
+        progress(++done, all);
+        if (performance.now() - began > 45000 && done >= all / 4) open();
       }
-      gl.linkProgram(prog); gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p');
-      gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0);
-      at = Object.fromEntries(['box', 'a', 'b', 'm', 't', 's'].map(n => [n, gl.getUniformLocation(prog, n)]));
-      gl.uniform1i(at.a, 0); gl.uniform1i(at.b, 1); gl.uniform1i(at.m, 2);
     };
-    setup();
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); files.forEach(f => { f.tex = null; }); });
-    canvas.addEventListener('webglcontextrestored', () => { setup(); shown = null; wake(); });
-    return {
-      warps: true,
-      make(bmp) {
-        const tex = gl.createTexture();
-        gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex);
-        for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bmp);
-        bmp.close();
-        return tex;
-      },
-      free: tex => gl.deleteTexture(tex),
-      draw(a, b, m, t, scale, [x, y, w, h]) {
-        const W = canvas.width, H = canvas.height;
-        gl.viewport(0, 0, W, H);
-        [a, b || a, m || a].forEach((tex, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); });
-        gl.uniform4f(at.box, W / w, H / h, -x / w, -y / h);
-        gl.uniform1f(at.t, m ? t : 0); gl.uniform2f(at.s, ...(scale || [0, 0]));
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      },
-    };
+    Promise.all(Array.from({ length: 8 }, next)).then(() => { if (job === run) open(); });
   }
-  function flat() {
-    const ctx = canvas.getContext('2d');
-    return { warps: false, make: bmp => bmp, free: bmp => bmp.close(), draw: (a, b, m, t, scale, r) => ctx.drawImage(a, ...r) };
-  }
-  const surface = webgl() || flat();
-
-  // Decode what this spot needs, then its neighbors in the direction of travel. Keep a small set in memory.
-  let decoding = 0, clock = 0, heading = 1;
-  function prepare(track, i) {
-    const want = [], add = k => {
-      if (k < 0 || k > track.last) return;
-      want.push(track.frame(k));
-      if (track.scale(k)) want.push(track.motion(k));
-    };
-    add(i); add(i + 1);
-    for (let d = 1; d <= 5; d++) add(heading > 0 ? i + 1 + d : i - d);
-    add(heading > 0 ? i - 1 : i + 2);
-    // Still downloading here: get the closest frame that has arrived.
-    if (!file(want[0]).blob) for (let d = 1; d <= track.last; d++) {
-      const near = [i - d, i + d].find(k => k >= 0 && k <= track.last && file(track.frame(k)).blob);
-      if (near !== undefined) { want.unshift(track.frame(near)); break; }
-    }
-    clock++;
-    for (const url of want) {
-      const f = file(url);
-      f.used = clock;
-      if (f.tex || f.busy || !f.blob || decoding >= 6) continue;
-      f.busy = true; decoding++;
-      const job = run;
-      createImageBitmap(f.blob).then(bmp => {
-        if (job !== run) return bmp.close();
-        f.w = bmp.width; f.h = bmp.height; f.tex = surface.make(bmp);
-      }, () => { f.blob = null; }).finally(() => { f.busy = false; decoding--; wake(); });
-    }
-    const ready = [...files.values()].filter(f => f.tex && f.used < clock).sort((a, b) => a.used - b.used);
-    for (const f of ready.slice(0, Math.max(0, ready.length - 10))) { surface.free(f.tex); f.tex = null; }
-  }
-
-  // Position in the strip of rendered frames for a shot time, with the fraction between two of them.
-  const place = t => {
-    let lo = 0, hi = LAST;
-    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (TIMES[m] <= t + 1e-6) lo = m; else hi = m - 1; }
-    return lo === LAST ? LAST : lo + clamp((t - TIMES[lo]) / (TIMES[lo + 1] - TIMES[lo]));
+  const loadClip = i => {
+    if (clips[i].asked) return clips[i].asked;
+    const list = clips[i], job = run;
+    return list.asked = Promise.all([...Array(CLIP).keys()].map(k => get(`assets/shot/${kind}/item${i}/${pad(k + 1, 2)}.webp`, list, k + 1, job)));
+  };
+  const nearest = (list, want, n) => {
+    for (let d = 0; d <= n; d++) { if (list[want - d]) return list[want - d]; if (list[want + d]) return list[want + d]; }
   };
 
-  let cur = 0, held = null, shown, box = { x: 0, y: 0, w: 0, h: 0 };
+  let cur = 0, now = 0, heading = 1, resting = true, held = null, shown, box = { x: 0, y: 0, w: 0, h: 0 };
   function redraw() {
-    const clip = held && held.at > 0, track = clip ? clipTracks[held.item] : shotTrack;
-    const at = clip ? held.at * CLIP : place(cur), i = Math.min(Math.floor(at), track.last), t = at - i;
-    prepare(track, i);
-    const tex = k => k >= 0 && k <= track.last && file(track.frame(k)).tex;
-    const m = t > .002 && track.scale(i) && tex(i) && tex(i + 1) && file(track.motion(i)).tex;
-    let n = m ? i : Math.round(at);
-    if (!tex(n)) for (let d = 1; d <= track.last; d++) { if (tex(n - d)) { n -= d; break; } if (tex(n + d)) { n += d; break; } }
-    if (!tex(n)) return;
-    const f = file(track.frame(n)), key = f.url + (m ? t : '') + canvas.width + 'x' + canvas.height;
-    if (key === shown) return;
-    const { width: w, height: h } = canvas, k = Math.max(w / f.w, h / f.h);
-    const iw = f.w * k, ih = f.h * k, x = (w - iw) / 2, y = (h - ih) / 2, d = w / (canvas.clientWidth || 1);
-    surface.draw(f.tex, m && tex(i + 1), m, t, track.scale(i), [x, y, iw, ih]);
-    shown = key; canvas.classList.add('live');
+    let img;
+    if (held && held.at > .01) img = nearest(clips[held.item], Math.max(1, Math.round(held.at * CLIP)), CLIP);
+    // Odd frames are interpolated in-betweens, so a still view always rests on a fully rendered (even) one.
+    img ||= nearest(frames, resting ? Math.round(cur / 2) * 2 : Math.round(cur), LAST);
+    if (!img || img === shown) return;
+    const { width: w, height: h } = canvas, k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const iw = img.naturalWidth * k, ih = img.naturalHeight * k;
+    const x = (w - iw) / 2, y = (h - ih) / 2, d = w / (canvas.clientWidth || 1);
+    ctx.drawImage(img, x, y, iw, ih);
+    shown = img;
+    // Have the next few frames decoded before they are needed.
+    if (img === frames[Math.round(cur)]) for (let d = 1; d <= 4; d++) frames[Math.round(cur) + d * heading]?.decode().catch(() => {});
     if (box.w !== iw / d || box.x !== x / d || box.y !== y / d) { box = { x: x / d, y: y / d, w: iw / d, h: ih / d }; placePicks(); }
   }
 
   /* ---- scrubbing ---- */
-  let running = false, last = 0, moved = 0;
-  function step(time) {
-    const r = shot.getBoundingClientRect(), t = timeAt(clamp(-r.top / (r.height - stage.clientHeight)));
+  let running = false;
+  function step() {
+    const r = shot.getBoundingClientRect(), t = timeAt(-r.top / stage.clientHeight);
     // Reduced motion: jump between stops instead of moving the camera.
-    const stops = [0, 55, ...MEMORIES.map(m => (m[0] + m[1]) / 2), 88, SHELF_TIME, END];
-    // Once scrolling has stopped for a moment, drift to the closest rendered frame, so a still view is always a real render.
-    const settle = time - moved > 350;
-    const goal = still.matches ? stops.filter(s => s <= t + 3).pop() : settle ? TIMES[Math.round(place(t))] : t;
-    const dt = clamp(time - last, 4, 60); last = time;
+    const goal = frameAt(still.matches ? STOPS.filter(s => s <= t + 3).pop() : t);
     if (goal !== cur) heading = goal > cur ? 1 : -1;
-    cur = still.matches ? goal : cur + (goal - cur) * (1 - Math.exp(-dt / (settle ? 220 : 95)));
-    if (Math.abs(goal - cur) < .003) cur = goal;
+    cur = still.matches ? goal : cur + (goal - cur) * .16;
+    if (Math.abs(goal - cur) < .05) cur = goal;
+    resting = cur === goal;
+    const i = Math.floor(cur); now = times[i] + (cur - i) * ((times[i + 1] ?? END) - times[i]);
     redraw();
-    caps.forEach(c => c.el.classList.toggle('on', !held && cur >= c.a && cur < c.b));
-    picks.classList.toggle('on', !held && Math.abs(cur - SHELF_TIME) < .12);
-    hint.classList.toggle('off', cur > .4);
-    if (cur > 92 && cur < 112) for (let k = 0; k < 4; k++) loadClip(k);
-    running = cur !== goal || !settle;
+    caps.forEach(c => c.el.classList.toggle('on', !held && now >= c.a && now < c.b));
+    const atShelf = !held && Math.abs(now - SHELF_TIME) < .12;
+    picks.classList.toggle('on', atShelf);
+    hint.classList.toggle('off', now > .4);
+    if (ready && now > 92 && now < 112) for (let k = 0; k < 4; k++) loadClip(k);
+    running = cur !== goal;
     if (running) requestAnimationFrame(step);
   }
-  const kick = () => { if (!running) { running = true; last = performance.now() - 16; requestAnimationFrame(step); } };
-  // Something finished loading or decoding: draw again on the next frame.
-  let waking = false;
-  function wake() { if (!waking) { waking = true; requestAnimationFrame(() => { waking = false; redraw(); }); } }
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(step); } };
+
+  /* ---- one scroll, one stop ---- */
+  const CARD = STOPS.length; // the end card comes after the last stop
+  const screen = () => stage.clientHeight || innerHeight;
+  const here = () => scrollY / screen();
+  const jump = y => scrollTo({ top: y, behavior: 'instant' });
+  let flying = false, stop = 0;
+  function go(n) {
+    n = clamp(n, 0, CARD);
+    if (flying) return;
+    const from = scrollY, to = n * screen(), i = Math.min(stop, n), near = Math.abs(n - stop) === 1;
+    stop = n;
+    if (Math.abs(to - from) < 1) return;
+    if (still.matches || !near) {
+      // No flight to wait for, so pause briefly instead: one spin of the wheel is still one stop.
+      flying = true; setTimeout(() => { flying = false; }, 600);
+      return jump(to);
+    }
+    const ms = 1000 * (i + 1 < CARD ? Math.max(1.1, .95 * (travel[i + 1] - travel[i])) : .9), t0 = performance.now();
+    flying = true;
+    const tick = t => {
+      const k = clamp((t - t0) / ms);
+      jump(from + (stop * screen() - from) * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2));
+      if (k < 1) requestAnimationFrame(tick); else flying = false;
+    };
+    requestAnimationFrame(tick);
+  }
+  // On the end card the page scrolls normally if the card is taller than the screen.
+  const free = down => stop === CARD && (down || here() > CARD + .01);
+  const idle = () => ready && !held && !flying;
+
+  // A trackpad keeps sending ever smaller events after the fingers lift. Those must not count as another scroll.
+  let wheelAt = 0, wheelSize = 0, wheelSum = 0;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || held || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const down = e.deltaY > 0;
+    if (ready && !flying && free(down)) return;
+    e.preventDefault();
+    const size = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), gap = e.timeStamp - wheelAt;
+    const fresh = gap > 180 || size > wheelSize * 1.4 + 4 || (size === wheelSize && size >= 50);
+    if (gap > 180 || Math.sign(wheelSum) !== Math.sign(e.deltaY)) wheelSum = 0;
+    wheelAt = e.timeStamp; wheelSize = size;
+    if (!idle()) { wheelSum = 0; return; }
+    if (!fresh && !wheelSum) return;
+    wheelSum += e.deltaY < 0 ? -size : size;
+    if (Math.abs(wheelSum) >= 12) { wheelSum = 0; go(stop + (down ? 1 : -1)); }
+  }, { passive: false });
+
+  let touch = null;
+  addEventListener('touchstart', e => { touch = e.touches.length === 1 && !held ? { y: e.touches[0].clientY } : null; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!touch || held || e.touches.length > 1 || !e.cancelable) return;
+    const dy = touch.y - e.touches[0].clientY;
+    if (touch.free ??= ready && !flying && free(dy > 0)) return;
+    e.preventDefault();
+    if (!touch.used && Math.abs(dy) > 24 && idle()) { touch.used = true; go(stop + (dy > 0 ? 1 : -1)); }
+  }, { passive: false });
+
+  addEventListener('keydown', e => {
+    if (held || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === ' ' && e.target.closest?.('a, button')) return;
+    const by = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1, Home: -CARD, End: CARD }[e.key];
+    if (!by || (idle() && free(by > 0) && Math.abs(by) === 1)) return;
+    e.preventDefault();
+    if (idle() && !e.repeat) go(stop + by);
+  });
+
+  // The scrollbar, a skip link or a reload can land between stops: finish at the closest one.
+  let landing;
+  addEventListener('scroll', () => {
+    clearTimeout(landing);
+    if (!flying) landing = setTimeout(() => {
+      if (flying || held) return;
+      stop = clamp(Math.round(here()), 0, CARD);
+      if (here() < CARD) { const to = stop * screen(); if (Math.abs(scrollY - to) > 1) scrollTo({ top: to, behavior: still.matches ? 'instant' : 'smooth' }); }
+    }, 160);
+  }, { passive: true });
 
   /* ---- shelf ---- */
   function placePicks() {
@@ -277,19 +274,23 @@
     await play(0);
     const { button } = held; held = null;
     document.documentElement.classList.remove('held');
-    if (!running) step(performance.now()); button.focus({ preventScroll: true });
+    shown = null; redraw(); step(); button.focus({ preventScroll: true });
   });
   $('#panel .close').addEventListener('click', () => panel.close());
   panel.addEventListener('click', e => { if (e.target === panel && !inside(e)) panel.close(); });
   const inside = e => { const r = panel.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
 
   /* ---- start ---- */
-  load();
+  hold(); load();
+  let sized = false;
   new ResizeObserver(() => {
     const d = Math.min(devicePixelRatio || 1, 2);
     canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d;
     shown = null; redraw(); kick();
+    // Turning a phone or resizing a window changes the length of the page: stay at the same stop.
+    if (sized && !flying && stop < CARD) jump(stop * screen());
+    sized = true;
   }).observe(canvas);
-  wide.addEventListener('change', () => { load(); kick(); });
-  addEventListener('scroll', () => { moved = performance.now(); kick(); }, { passive: true });
+  wide.addEventListener('change', () => { shown = null; load(); kick(); });
+  addEventListener('scroll', kick, { passive: true });
 }
