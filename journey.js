@@ -1,7 +1,10 @@
 // One continuous, pre-rendered camera move, scrubbed by scroll. Shot time runs from 0 to 118.
 {
-  // Shot time of every rendered frame. Frame n is assets/shot/<kind>/n.webp, and m<n>.webp holds the motion from it to the next.
-  const TIMES = [0, 0.3215, 0.643, 0.9645, 1.286, 1.6075, 1.929, 2.25, 2.571, 2.8925, 3.214, 3.5355, 3.857, 4.1785, 4.5, 4.8215, 5.143, 5.4645, 5.786, 6.1075, 6.429, 7.071, 7.714, 8.357, 9, 10.1, 11.2, 12.3, 13.4, 14.5, 15.6, 16.7, 17.8, 18.9, 20, 21.136, 22.273, 23.409, 24.545, 25.682, 26.818, 27.955, 29.091, 30.227, 31.364, 32.5, 33.636, 34.773, 35.909, 37.045, 38.182, 39.318, 40.455, 41.591, 42.727, 43.864, 45, 45.714, 46.429, 47.143, 47.857, 48.571, 49.286, 50, 50.714, 51.429, 52.143, 52.857, 53.571, 54.286, 55, 55.375, 55.75, 56.125, 56.5, 56.875, 57.25, 57.625, 58, 58.375, 58.75, 59.125, 59.5, 59.875, 60.25, 60.625, 61, 61.375, 61.75, 62.125, 62.5, 62.875, 63.25, 63.625, 64, 64.294, 64.588, 64.882, 65.176, 65.4705, 65.765, 66.059, 66.353, 66.647, 66.941, 67.235, 67.529, 67.8235, 68.118, 68.412, 68.706, 69, 69.294, 69.588, 69.882, 70.1765, 70.471, 70.765, 71.059, 71.353, 71.647, 71.941, 72.235, 72.5295, 72.824, 73.118, 73.412, 73.706, 74, 74.294, 74.588, 74.882, 75.176, 75.4705, 75.765, 76.059, 76.353, 76.647, 76.941, 77.235, 77.529, 77.8235, 78.118, 78.412, 78.706, 79, 79.294, 79.588, 79.882, 80.1765, 80.471, 80.765, 81.059, 81.353, 81.647, 81.941, 82.235, 82.5295, 82.824, 83.118, 83.412, 83.706, 84, 84.571, 85.143, 85.714, 86.286, 86.857, 87.429, 88, 88.722, 89.444, 90.167, 90.889, 91.611, 92.333, 93.056, 93.778, 94.5, 95.308, 96.115, 96.923, 97.731, 98.538, 99.346, 100.154, 100.962, 101.769, 102.577, 103.385, 104.192, 105, 105.591, 106.182, 106.773, 107.364, 107.955, 108.545, 109.136, 109.727, 110.318, 110.909, 111.5, 112.091, 112.682, 113.273, 113.864, 114.455, 115.045, 115.636, 116.227, 116.818, 117.409, 118];
+  // Shot time of every rendered frame, and how many steps lead to the next one. The steps between are built from
+  // the renders. All of them are numbered together: assets/shot/<kind>/n.webp, with the motion to the next in m<n>.webp.
+  const RENDERED = [0, 0.3215, 0.643, 0.9645, 1.286, 1.6075, 1.929, 2.25, 2.571, 2.8925, 3.214, 3.5355, 3.857, 4.1785, 4.5, 4.8215, 5.143, 5.4645, 5.786, 6.1075, 6.429, 7.071, 7.714, 8.357, 9, 10.1, 11.2, 12.3, 13.4, 14.5, 15.6, 16.7, 17.8, 18.9, 20, 21.136, 22.273, 23.409, 24.545, 25.682, 26.818, 27.955, 29.091, 30.227, 31.364, 32.5, 33.636, 34.773, 35.909, 37.045, 38.182, 39.318, 40.455, 41.591, 42.727, 43.864, 45, 45.714, 46.429, 47.143, 47.857, 48.571, 49.286, 50, 50.714, 51.429, 52.143, 52.857, 53.571, 54.286, 55, 55.375, 55.75, 56.125, 56.5, 56.875, 57.25, 57.625, 58, 58.375, 58.75, 59.125, 59.5, 59.875, 60.25, 60.625, 61, 61.375, 61.75, 62.125, 62.5, 62.875, 63.25, 63.625, 64, 64.294, 64.588, 64.882, 65.176, 65.4705, 65.765, 66.059, 66.353, 66.647, 66.941, 67.235, 67.529, 67.8235, 68.118, 68.412, 68.706, 69, 69.294, 69.588, 69.882, 70.1765, 70.471, 70.765, 71.059, 71.353, 71.647, 71.941, 72.235, 72.5295, 72.824, 73.118, 73.412, 73.706, 74, 74.294, 74.588, 74.882, 75.176, 75.4705, 75.765, 76.059, 76.353, 76.647, 76.941, 77.235, 77.529, 77.8235, 78.118, 78.412, 78.706, 79, 79.294, 79.588, 79.882, 80.1765, 80.471, 80.765, 81.059, 81.353, 81.647, 81.941, 82.235, 82.5295, 82.824, 83.118, 83.412, 83.706, 84, 84.571, 85.143, 85.714, 86.286, 86.857, 87.429, 88, 88.722, 89.444, 90.167, 90.889, 91.611, 92.333, 93.056, 93.778, 94.5, 95.308, 96.115, 96.923, 97.731, 98.538, 99.346, 100.154, 100.962, 101.769, 102.577, 103.385, 104.192, 105, 105.2955, 105.591, 105.8865, 106.182, 106.4775, 106.773, 107.0685, 107.364, 107.6595, 107.955, 108.25, 108.545, 108.8405, 109.136, 109.4315, 109.727, 110.0225, 110.318, 110.6135, 110.909, 111.2045, 111.5, 111.7955, 112.091, 112.3865, 112.682, 112.9775, 113.273, 113.5685, 113.864, 114.1595, 114.455, 114.75, 115.045, 115.3405, 115.636, 115.9315, 116.227, 116.5225, 116.818, 117.1135, 117.409, 117.7045, 118];
+  const STEPS = '1222244444444444444111111111111111111111111111122222222222224442224442111222222244444422224422242222222222444442222244444422224444442224444422222244444222244444224444221111244444422222224444444444444444444444444444444444444444444444444';
+  const TIMES = [...STEPS].flatMap((n, i) => Array.from({ length: +n }, (_, k) => RENDERED[i] + (RENDERED[i + 1] - RENDERED[i]) * k / n)).concat(RENDERED.at(-1));
   // Scroll plan: [screens of scrolling, shot time reached]. A repeated time is a pause.
   const PLAN = [[.15, 0], [2, 20], [1.7, 45], [1, 55], [.8, 55], [1, 64], [4.6, 84], [.5, 88], [.8, 88], [.9, 94.5], [1.3, 105], [1.2, 105], [2.4, 118], [.35, 118]];
   // When each hallway memory is the one in view.
@@ -11,7 +14,7 @@
     tall: [[.209, .465, .529], [.402, .465, .529], [.598, .465, .529], [.791, .465, .529]],
     wide: [[.327, .422, .563], [.442, .422, .563], [.558, .422, .563], [.673, .422, .563]],
   };
-  const SHELF_TIME = 105, CLIP = 12, END = 118;
+  const SHELF_TIME = 105, CLIP = 48, END = 118;
 
   const $ = s => document.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -50,12 +53,9 @@
   let kind, scales, files = new Map(), run = 0, saver = navigator.connection?.saveData;
   const dir = () => `assets/shot/${kind}/`;
   // A track is a strip of frames: the main shot, or one grab clip, which starts from the shelf frame.
-  const shotTrack = { last: LAST, frame: i => `${dir()}${pad(i, 3)}.webp`, motion: i => `${dir()}m${pad(i, 3)}.webp`, scale: i => scales?.shot[i] };
-  const clipTrack = n => ({
-    last: CLIP,
-    frame: i => i ? `${dir()}item${n}/${pad(i, 2)}.webp` : shotTrack.frame(SHELF_FRAME),
-    motion: i => `${dir()}item${n}/m${pad(i, 2)}.webp`, scale: i => scales?.items[n][i],
-  });
+  const shotTrack = { last: LAST, frame: i => `${dir()}${pad(i, 3)}.webp`, motion: i => `${dir()}m${pad(i, 3)}.webp`, scale: i => scales?.[i] };
+  // A grab plays fast and has enough frames of its own, so it needs no motion maps.
+  const clipTrack = n => ({ last: CLIP, frame: i => i ? `${dir()}item${n}/${pad(i, 2)}.webp` : shotTrack.frame(SHELF_FRAME), scale: () => null });
   const clipTracks = [0, 1, 2, 3].map(clipTrack);
 
   const file = url => { let f = files.get(url); if (!f) files.set(url, f = { url, used: 0 }); return f; };
@@ -69,36 +69,37 @@
     kind = wide.matches ? 'wide' : 'tall';
     files.forEach(f => f.tex && surface.free(f.tex)); files = new Map(); shown = null; scales = null;
     clipsAsked = [];
-    const job = ++run, left = [];
-    fetchBlob(`${dir()}motion.json`).then(b => b.text()).then(t => { if (job === run) { scales = JSON.parse(t); wake(); } }, () => {});
-    // On a data saver connection, load half the frames and no motion maps.
-    for (let i = 0; i <= LAST; i++) {
-      if (!saver || i % 2 === 0 || i === LAST) left.push([shotTrack.frame(i), i, i % 8 ? i % 2 ? 2 : 1 : 0]);
-      if (!saver && surface.warps && i < LAST) left.push([shotTrack.motion(i), i + .5, 2]);
-    }
-    const next = async () => {
-      while (left.length && job === run) {
-        let best = 0, score = Infinity;
-        const here = place(cur);
-        left.forEach(([, i, rank], k) => { const s = rank * 30 + Math.abs(i - here); if (s < score) { score = s; best = k; } });
-        await fetchFile(left.splice(best, 1)[0][0]);
-      }
+    const job = ++run;
+    const pool = (left, workers) => {
+      const next = async () => {
+        while (left.length && job === run) {
+          let best = 0, score = Infinity;
+          const here = place(cur);
+          left.forEach(([, i, rank], k) => { const s = rank * 60 + Math.abs(i - here); if (s < score) { score = s; best = k; } });
+          await fetchFile(left.splice(best, 1)[0][0]);
+        }
+      };
+      for (let k = 0; k < workers; k++) next();
     };
-    for (let k = 0; k < 6; k++) next();
+    // On a data saver connection, load a quarter of the frames and no motion maps.
+    pool(TIMES.map((_, i) => [shotTrack.frame(i), i, i % 16 ? i % 4 ? 2 : 1 : 0]).filter(([, i]) => !saver || i % 4 === 0 || i === LAST), 5);
+    if (saver || !surface.warps) return;
+    fetchBlob(`${dir()}motion.json`).then(b => b.text()).then(t => {
+      if (job !== run) return;
+      scales = JSON.parse(t); wake();
+      pool(scales.map((_, i) => [shotTrack.motion(i), i + .5, 1]), 3);
+    }, () => {});
   }
   let clipsAsked = [];
-  const loadClip = n => clipsAsked[n] ||= Promise.all([...Array(CLIP).keys()].flatMap(k =>
-    [fetchFile(clipTracks[n].frame(k + 1)), !saver && surface.warps && fetchFile(clipTracks[n].motion(k))]));
+  const loadClip = n => clipsAsked[n] ||= Promise.all([...Array(CLIP).keys()].map(k => fetchFile(clipTracks[n].frame(k + 1))));
 
   /* ---- drawing ---- */
   const VERT = 'attribute vec2 p;uniform vec4 box;varying vec2 v;void main(){v=p*box.xy+box.zw;gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0,1);}';
+  // t: how far between frames a and b. m: where each pixel moves from a to b, scaled by s.
   const FRAG = `precision highp float;varying vec2 v;uniform sampler2D a,b,m;uniform float t;uniform vec2 s;
     void main(){
-      if(t<=0.){gl_FragColor=texture2D(a,v);return;}
-      vec4 ma=texture2D(m,vec2(v.x,min(v.y*.5,.4985))),mb=texture2D(m,vec2(v.x,max(v.y*.5+.5,.5015)));
-      vec2 da=(ma.xy*255.-128.)/127.*s,db=(mb.xy*255.-128.)/127.*s;
-      float wa=(1.-t)*max(smoothstep(.4,.9,ma.z),1.-4.*t)+.0001,wb=t*max(smoothstep(.4,.9,mb.z),4.*t-3.)+.0001;
-      gl_FragColor=vec4((texture2D(a,v+da*2.*t).rgb*wa+texture2D(b,v+db*2.*(1.-t)).rgb*wb)/(wa+wb),1.);
+      vec2 d=(texture2D(m,v).xy*255.-128.)/127.*s;
+      gl_FragColor=t>0.?mix(texture2D(a,v-d*t),texture2D(b,v+d*(1.-t)),t):texture2D(a,v);
     }`;
   function webgl() {
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'high-performance' });
@@ -143,21 +144,21 @@
   }
   function flat() {
     const ctx = canvas.getContext('2d');
-    return { warps: false, make: bmp => bmp, free: bmp => bmp.close(), draw: (a, b, m, t, s, r) => ctx.drawImage(a, ...r) };
+    return { warps: false, make: bmp => bmp, free: bmp => bmp.close(), draw: (a, b, m, t, scale, r) => ctx.drawImage(a, ...r) };
   }
   const surface = webgl() || flat();
 
   // Decode what this spot needs, then its neighbors in the direction of travel. Keep a small set in memory.
   let decoding = 0, clock = 0, heading = 1;
   function prepare(track, i) {
-    const want = [], add = (k, maps) => {
+    const want = [], add = k => {
       if (k < 0 || k > track.last) return;
       want.push(track.frame(k));
-      if (maps && surface.warps && k < track.last) want.push(track.motion(k));
+      if (track.scale(k)) want.push(track.motion(k));
     };
-    add(i, true); add(i + 1, true);
-    for (let d = 1; d <= 3; d++) add(heading > 0 ? i + 1 + d : i - d, true);
-    add(heading > 0 ? i - 1 : i + 2, true);
+    add(i); add(i + 1);
+    for (let d = 1; d <= 5; d++) add(heading > 0 ? i + 1 + d : i - d);
+    add(heading > 0 ? i - 1 : i + 2);
     // Still downloading here: get the closest frame that has arrived.
     if (!file(want[0]).blob) for (let d = 1; d <= track.last; d++) {
       const near = [i - d, i + d].find(k => k >= 0 && k <= track.last && file(track.frame(k)).blob);
@@ -167,7 +168,7 @@
     for (const url of want) {
       const f = file(url);
       f.used = clock;
-      if (f.tex || f.busy || !f.blob || decoding >= 4) continue;
+      if (f.tex || f.busy || !f.blob || decoding >= 6) continue;
       f.busy = true; decoding++;
       const job = run;
       createImageBitmap(f.blob).then(bmp => {
@@ -176,7 +177,7 @@
       }, () => { f.blob = null; }).finally(() => { f.busy = false; decoding--; wake(); });
     }
     const ready = [...files.values()].filter(f => f.tex && f.used < clock).sort((a, b) => a.used - b.used);
-    for (const f of ready.slice(0, Math.max(0, ready.length - 6))) { surface.free(f.tex); f.tex = null; }
+    for (const f of ready.slice(0, Math.max(0, ready.length - 10))) { surface.free(f.tex); f.tex = null; }
   }
 
   // Position in the strip of rendered frames for a shot time, with the fraction between two of them.
@@ -206,22 +207,24 @@
   }
 
   /* ---- scrubbing ---- */
-  let running = false, last = 0;
+  let running = false, last = 0, moved = 0;
   function step(time) {
     const r = shot.getBoundingClientRect(), t = timeAt(clamp(-r.top / (r.height - stage.clientHeight)));
     // Reduced motion: jump between stops instead of moving the camera.
     const stops = [0, 55, ...MEMORIES.map(m => (m[0] + m[1]) / 2), 88, SHELF_TIME, END];
-    const goal = still.matches ? stops.filter(s => s <= t + 3).pop() : t;
+    // Once scrolling has stopped for a moment, drift to the closest rendered frame, so a still view is always a real render.
+    const settle = time - moved > 350;
+    const goal = still.matches ? stops.filter(s => s <= t + 3).pop() : settle ? TIMES[Math.round(place(t))] : t;
     const dt = clamp(time - last, 4, 60); last = time;
     if (goal !== cur) heading = goal > cur ? 1 : -1;
-    cur = still.matches ? goal : cur + (goal - cur) * (1 - Math.exp(-dt / 95));
+    cur = still.matches ? goal : cur + (goal - cur) * (1 - Math.exp(-dt / (settle ? 220 : 95)));
     if (Math.abs(goal - cur) < .003) cur = goal;
     redraw();
     caps.forEach(c => c.el.classList.toggle('on', !held && cur >= c.a && cur < c.b));
     picks.classList.toggle('on', !held && Math.abs(cur - SHELF_TIME) < .12);
     hint.classList.toggle('off', cur > .4);
     if (cur > 92 && cur < 112) for (let k = 0; k < 4; k++) loadClip(k);
-    running = cur !== goal;
+    running = cur !== goal || !settle;
     if (running) requestAnimationFrame(step);
   }
   const kick = () => { if (!running) { running = true; last = performance.now() - 16; requestAnimationFrame(step); } };
@@ -288,5 +291,5 @@
     shown = null; redraw(); kick();
   }).observe(canvas);
   wide.addEventListener('change', () => { load(); kick(); });
-  addEventListener('scroll', kick, { passive: true });
+  addEventListener('scroll', () => { moved = performance.now(); kick(); }, { passive: true });
 }
