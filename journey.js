@@ -72,11 +72,12 @@
     return f.asked ||= fetchBlob(url).then(b => { f.blob = b; wake(); }, () => { f.asked = null; });
   };
 
-  // Coarse frames load first so any scroll speed shows something, then the gaps fill in, nearest first.
+  // Every 16th frame loads first, so jumping anywhere shows the right place. Then the gaps fill in, nearest first.
+  let sparse = false;
   function load() {
     kind = wide.matches ? 'wide' : 'tall';
     files.forEach(f => f.tex && surface.free(f.tex)); files = new Map(); shown = null; scales = null;
-    clipsAsked = [];
+    clipsAsked = []; sparse = false;
     const job = ++run;
     const pool = (left, workers) => {
       const next = async () => {
@@ -87,16 +88,22 @@
           await fetchFile(left.splice(best, 1)[0][0]);
         }
       };
-      for (let k = 0; k < workers; k++) next();
+      return Promise.all(Array.from({ length: workers }, next));
     };
     // On a data saver connection, load a quarter of the frames and no motion maps.
-    pool(TIMES.map((_, i) => [shotTrack.frame(i), i, i % 16 ? i % 4 ? 2 : 1 : 0]).filter(([, i]) => !saver || i % 4 === 0 || i === LAST), 5);
-    if (saver || !surface.warps) return;
-    fetchBlob(`${dir()}motion.json`).then(b => b.text()).then(t => {
+    const shots = TIMES.map((_, i) => [shotTrack.frame(i), i, i % 4 ? 1 : 0]).filter(([, i]) => !saver || i % 4 === 0 || i === LAST);
+    const first = ([, i]) => i % 16 === 0 || i === LAST;
+    pool(shots.filter(first), 8).then(() => {
       if (job !== run) return;
-      scales = JSON.parse(t); wake();
-      pool(scales.map((_, i) => [shotTrack.motion(i), i + .5, 1]), 3);
-    }, () => {});
+      sparse = true; wake();
+      pool(shots.filter(s => !first(s)), 5);
+      if (saver || !surface.warps) return;
+      fetchBlob(`${dir()}motion.json`).then(b => b.text()).then(t => {
+        if (job !== run) return;
+        scales = JSON.parse(t); wake();
+        pool(scales.map((_, i) => [shotTrack.motion(i), i + .5, 1]), 3);
+      }, () => {});
+    });
   }
   let clipsAsked = [];
   const loadClip = n => clipsAsked[n] ||= Promise.all([...Array(CLIP).keys()].map(k => fetchFile(clipTracks[n].frame(k + 1))));
@@ -231,7 +238,7 @@
     caps.forEach(c => c.el.classList.toggle('on', !held && cur >= c.a && cur < c.b));
     picks.classList.toggle('on', !held && Math.abs(cur - SHELF_TIME) < .12);
     hint.classList.toggle('off', cur > .4);
-    if (cur > 92 && cur < 112) for (let k = 0; k < 4; k++) loadClip(k);
+    if (sparse && cur > 92 && cur < 112) for (let k = 0; k < 4; k++) loadClip(k);
     running = cur !== goal || !settle;
     if (running) requestAnimationFrame(step);
   }
