@@ -144,7 +144,8 @@
       const look = (_, data) => {
         if (over) return;
         const f = (data?.mediaTime ?? film.currentTime) * FPS;
-        if (f >= last - .1) return end();
+        // One frame into the held copies, so the picture on screen is surely the last one.
+        if (f >= last + 1) return end();
         if (f >= first - .5) at(clamp((f - first) / (last - first)));
         next();
       };
