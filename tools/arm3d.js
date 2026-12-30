@@ -77,7 +77,7 @@ export async function start(box, { onAngles, onSay, calm }) {
   orbit.enableDamping = !calm; orbit.enablePan = false; orbit.minDistance = 4; orbit.maxDistance = 22; orbit.maxPolarAngle = 1.5; orbit.minPolarAngle = .15;
   const HOME = new Vector3(1.75, 0, 1.7);
   let goal = HOME.clone(), at = HOME.clone(), grip = OPEN, gripGoal = OPEN, held = null, tilt = .9, jobs = 0;
-  const view = () => { const tall = camera.aspect < 1; orbit.target.set(1.1, tall ? .5 : .55, 0); camera.position.set(tall ? 15.6 : 7.4, tall ? 10.6 : 4.6, tall ? 2 : 4.9); orbit.update(); };
+  const view = () => { const tall = camera.aspect < 1; orbit.target.set(1.1, tall ? .5 : .55, 0); camera.position.set(tall ? 17.4 : 7.4, tall ? 11.8 : 4.6, tall ? 2.2 : 4.9); orbit.update(); };
 
   // Point down when low so the gripper clears the bins, level off when high.
   const wanted = z => clamp(1.5 - (z - .2) * .55, .1, 1.5);
