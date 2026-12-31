@@ -4,6 +4,7 @@
 <script type="module">
 const o = Object.fromEntries(location.hash.slice(1).split('&').map(p => p.split('=')));
 const mode = o.mode ?? 'allowed', phone = o.size === 'phone', old = o.js === 'old', path = o.path ?? 'full';
+addEventListener('unhandledrejection', e => { document.querySelector('#out').textContent += '\nHARNESS ' + e.reason?.stack + '\nDONE'; });
 const [W, H] = phone ? [390, 844] : [1280, 720], root = new URL('../', location.href).href, src = old ? root + 'scroll-test/old/' : root;
 const out = document.querySelector('#out'), lines = []; const log = t => { lines.push(t); out.textContent = lines.join('\n'); };
 const shim = `<script>{
@@ -37,11 +38,12 @@ const layers = () => [...doc.querySelectorAll('.stage .poster, .stage video, .st
 let source = '';
 const look = () => {
   pen.globalAlpha = 1; pen.fillStyle = '#050d18'; pen.fillRect(0, 0, S, S); source = '';
-  for (const el of layers()) { const a = +win.getComputedStyle(el).opacity; if (!a) continue; pen.globalAlpha = a; cover(pen, el, el.videoWidth || el.naturalWidth || el.width, el.videoHeight || el.naturalHeight || el.height); source = el.className === 'veil' ? 'fade' : el.localName; }
+  const all = layers(), top = all.findLastIndex(el => +win.getComputedStyle(el).opacity === 1);
+  for (const el of all.slice(Math.max(0, top))) { const a = +win.getComputedStyle(el).opacity; if (!a) continue; pen.globalAlpha = a; cover(pen, el, el.videoWidth || el.naturalWidth || el.width, el.videoHeight || el.naturalHeight || el.height); source = el.className === 'veil' ? 'fade' : el.localName; }
   return pen.getImageData(0, 0, S, S).data;
 };
 const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (S * S * 3); };
-const stops = await Promise.all([...Array(12)].map(async (_, n) => { const i = new Image(); i.src = `${root}assets/tour/${phone ? 'tall' : 'wide'}-stop${n}.webp`; await i.decode(); cover(still, i, i.width, i.height); return still.getImageData(0, 0, S, S).data; }));
+const stops = await Promise.all([...Array(12)].map(async (_, n) => { const i = await createImageBitmap(await (await fetch(`${root}assets/tour/${phone ? 'tall' : 'wide'}-stop${n}.webp`)).blob()); cover(still, i, i.width, i.height); return still.getImageData(0, 0, S, S).data; }));
 const t0 = performance.now(); let deco = '';
 while (doc.documentElement.classList.contains('loading') || !doc.querySelector('.stage')) { await wait(100); if (performance.now() - t0 > 60000) { log('never loaded'); break; } }
 await wait(800);
