@@ -18,7 +18,8 @@ const shim = `<script>{
   window.errs = []; addEventListener('error', e => errs.push(e.message)); addEventListener('unhandledrejection', e => errs.push('rejection ' + (e.reason?.message ?? e.reason)));
   const P = HTMLMediaElement.prototype, V = HTMLVideoElement.prototype;
   if (mode === 'blocked' || mode === 'nodraw') P.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
-  if (mode === 'nodraw') delete window.VideoDecoder;
+  if (['nodraw', 'video', 'stale'].includes(mode)) delete window.VideoDecoder;
+  if (mode === 'breaks') { const D = VideoDecoder.prototype.decode; let n = 0; VideoDecoder.prototype.decode = function (c) { if (++n > 400) throw Error('broke'); return D.call(this, c); }; }
   if (mode === 'reduced') { const m = matchMedia; window.matchMedia = q => q.includes('reduced') ? { matches: true, addEventListener() {} } : m.call(window, q); }
   if (mode === 'nofilm') { const f = fetch; window.fetch = (u, x) => String(u).includes('.mp4') ? Promise.resolve(new Response(new Blob(['x']))) : f(u, x); }
   if (mode === 'stale') { // like Safari: a first request reports the frame already on screen
