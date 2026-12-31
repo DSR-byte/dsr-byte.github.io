@@ -95,7 +95,7 @@ export async function open(blob, canvas, fps, opening) {
     return it;
   }
 
-  let ready = [];
+  let ready = [], alone;
   // Have the first frames of these stretches decoded before they are asked for. Each is [first, last].
   function prepare(wanted) {
     const keep = ready.filter(r => !r.error && wanted.some(w => w[0] === r.first && w[1] === r.last));
@@ -105,7 +105,7 @@ export async function open(blob, canvas, fps, opening) {
   }
   // Put one frame on the canvas.
   function still(n) {
-    const it = stretch(n, n);
+    alone?.close(); const it = alone = stretch(n, n);
     return new Promise((done, fail) => {
       const late = setTimeout(() => { it.close(); fail(Error('stuck')); }, 4000);
       const check = () => {
@@ -120,7 +120,7 @@ export async function open(blob, canvas, fps, opening) {
   // Show frames first to last at the film's own pace. `at` hears how far along it is, from 0 to 1.
   function play(first, last, speed, at) {
     const it = ready.find(r => r.first === first && r.last === last && !r.error) ?? stretch(first, last);
-    ready.forEach(r => { if (r !== it) r.close(); }); ready = [];
+    ready.forEach(r => { if (r !== it) r.close(); }); ready = []; alone?.close();
     return new Promise((done, fail) => {
       let zero, asked;
       const finish = why => { it.close(); why ? fail(why) : done(); };
