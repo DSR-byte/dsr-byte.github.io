@@ -9,7 +9,7 @@
   <meta property="og:description" content="Fly over Cal Poly, into the lab, and have a robot arm hand you a project.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dsr-byte.github.io/">
-  <meta property="og:image" content="https://dsr-byte.github.io/assets/shot/share.jpg">
+  <meta property="og:image" content="https://dsr-byte.github.io/assets/tour/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <title>David Rock’s Portfolio</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -34,10 +34,11 @@
       <h1 class="sr">David Rock’s Portfolio</h1>
       <div class="stage">
         <picture>
-          <source media="(min-aspect-ratio: 9/10)" srcset="assets/shot/wide/000.webp">
-          <img class="poster" src="assets/shot/tall/000.webp" alt="3D letters reading David Rock’s Portfolio, floating above the Cal Poly campus at dusk" fetchpriority="high">
+          <source media="(min-aspect-ratio: 9/10)" srcset="assets/tour/wide-stop0.webp">
+          <img class="poster" src="assets/tour/tall-stop0.webp" alt="3D letters reading David Rock’s Portfolio, floating above the Cal Poly campus at dusk" fetchpriority="high">
         </picture>
         <canvas aria-hidden="true"></canvas>
+        <video muted playsinline disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
 
         <p class="hint">Scroll to fly in</p>
         <div class="loading-bar" role="progressbar" aria-label="Loading the tour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">Loading <b>0%</b><i></i></div>
@@ -52,7 +53,7 @@
         <div class="cap" data-t="86 91"><h2>Intro to robotics</h2><p>This is where I learned robotics: kinematics, camera calibration and motion control, on a four-joint arm.</p></div>
         <div class="cap" data-t="93.5 101"><h2>Work so far</h2><p>Nextstera Tech, 2024: sensor hardware for lithium-ion detection.<br>Real Tech Controls, 2026: test panels for industrial sensors.</p></div>
         <div class="cap" data-t="103 106.5"><h2>Four projects</h2><p>Pick one and the arm will get it.</p></div>
-        <div class="cap" data-t="107.5 119"><h2>Ball-sorting robot arm</h2><p>It finds each ball with a camera and drops it in the bin for its color. 18 of 18 over three runs.</p></div>
+        <div class="cap" data-t="107.5 119"><h2>Ball-sorting robot arm</h2><p>It finds each ball with a camera and drops it in the bin for its color. 18 of 18 over three runs.</p><p><button type="button" class="try">Move the arm yourself</button></p></div>
 
         <div class="picks" role="group" aria-label="Pick a project">
           <button type="button" data-item="0" data-story="plc">PLC fan cooling</button>
@@ -114,7 +115,7 @@
         <p>I’m looking for work in robotics, controls and embedded systems.</p>
         <p class="links"><a class="main" href="assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a><a href="mailto:david.rock613@gmail.com">david.rock613@gmail.com</a><a href="https://github.com/DSR-byte" target="_blank" rel="noopener">GitHub</a></p>
       </div>
-      <footer>© 2026 David Rock. The 3D scenes are renders, not photos. Campus map data © OpenStreetMap contributors, Overture Maps Foundation. Terrain: Mapzen Terrain Tiles. Contains modified Copernicus Sentinel data 2025. Arm model: <a href="https://github.com/ROBOTIS-GIT/open_manipulator" target="_blank" rel="noopener">ROBOTIS</a>, Apache 2.0.</footer>
+      <footer>© 2026 David Rock. The 3D scenes are renders, not photos. Campus map data © OpenStreetMap contributors, Overture Maps Foundation. Terrain: Mapzen Terrain Tiles. Contains modified Copernicus Sentinel data 2025. Arm model: <a href="https://github.com/ROBOTIS-GIT/open_manipulator" target="_blank" rel="noopener">ROBOTIS</a>, Apache 2.0. Scanned materials: ambientCG. Sky photo: Poly Haven.</footer>
     </section>
   </main>
 
@@ -122,6 +123,14 @@
     <button type="button" class="close">Put it back</button>
     <h2 id="panel-title"></h2>
     <div class="body"></div>
+  </dialog>
+
+  <dialog id="lab" aria-label="Move the robot arm">
+    <div class="view"><canvas tabindex="0" aria-label="3D robot arm. Arrow keys move the gripper, Page Up and Page Down raise and lower it."></canvas></div>
+    <output role="status"></output>
+    <dl aria-label="Joint angles"><div><dt>Base</dt><dd>0°</dd></div><div><dt>Shoulder</dt><dd>0°</dd></div><div><dt>Elbow</dt><dd>0°</dd></div><div><dt>Wrist</dt><dd>0°</dd></div></dl>
+    <div class="acts"><button type="button" class="main" data-act="grip">Grab / let go</button><button type="button" data-act="sort">Sort for me</button><button type="button" data-act="reset">Start over</button></div>
+    <button type="button" class="close" data-act="shut">Back to the tour</button>
   </dialog>
 
   <script src="journey.js" onerror="document.documentElement.classList.remove('loading')"></script>
