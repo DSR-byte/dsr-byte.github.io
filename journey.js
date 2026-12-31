@@ -1,4 +1,4 @@
-// One continuous, pre-rendered camera move that follows the scroll. Shot time runs from 0 to 118.
+// One continuous, pre-rendered camera move. Each scroll plays the stretch of film to the next stop. Shot time runs from 0 to 118.
 {
   // How long each stretch takes, in seconds of travel: [length, shot time reached].
   const PLAN = [[2, 20], [1.7, 45], [1, 55], [1, 64], [4.6, 84], [.5, 88], [.9, 94.5], [1.3, 105], [3.3, 118]];
@@ -10,109 +10,107 @@
     wide: [[.327, .422, .563], [.442, .422, .563], [.558, .422, .563], [.673, .422, .563]],
   };
   const SHELF_TIME = 105, END = 118;
-  // The views the camera eases past: title, entrance, each hallway memory, lab door, lab, shelf, arm. The end card follows.
+  // One scroll goes from one stop to the next: title, entrance, each hallway memory, lab door, lab, shelf, arm. The end card follows.
   const STOPS = [0, 55, ...MEMORIES.map(m => (m[0] + m[1]) / 2), 88, 97, SHELF_TIME, END];
 
-  /* The film, as laid out in every file under assets/tour: STEPS[n] frames take the camera from stop n to the next one,
-     then come GRAB frames for each shelf item. Going backward shows the same frames in reverse.
-     Every GROUP frames start fresh, so any frame is at most a few quick decodes away. */
-  const FPS = 30, STEPS = [107, 60, 54, 48, 48, 48, 48, 54, 54, 48, 102], GRAB = 42, GROUP = 8;
-  const AT = [0]; STEPS.forEach((n, i) => AT.push(AT[i] + n));
-  const FRAMES = AT.at(-1) + 1;
-  // Scrolling, in screens: for each frame of the film, and extra room to look around at a stop.
-  const PER_FRAME = STEPS.map((_, n) => n ? .015 : .022), REST = { 0: .04, 1: .25, 10: .8, 11: .35 };
+  /* The film, as laid out in every file under assets/tour. First each stretch between two stops forward, then each one
+     in reverse, then the arm fetching each shelf item, then putting it back. A stretch of n steps is n + 1 frames,
+     followed by HOLD copies of its last frame, so pausing a moment late shows nothing new. */
+  const FPS = 30, HOLD = 6, STEPS = [107, 60, 54, 48, 48, 48, 48, 54, 54, 48, 102], GRAB = 42;
+  // The opening flight was filmed at 24 frames a second, so it plays a little slower than the rest, both ways.
+  const rate = s => s % STEPS.length || s > STEPS.length ? 1 : .8;
 
   const $ = s => document.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const pad = (n, w) => String(n).padStart(w, '0');
   const wide = matchMedia('(min-aspect-ratio: 9/10)'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const shot = $('#shot'), stage = $('.stage'), canvas = $('.stage canvas'), film = $('.stage video'), poster = $('.poster');
+  const shot = $('#shot'), stage = $('.stage'), film = $('.stage video'), poster = $('.poster');
   const picks = $('.picks'), panel = $('#panel'), hint = $('.hint');
+
+  const parts = [...STEPS, ...STEPS, ...Array(8).fill(GRAB)];
+  const starts = parts.map((_, i) => parts.slice(0, i).reduce((sum, n) => sum + n + 1 + HOLD, 0));
 
   const caps = [...document.querySelectorAll('.cap')].map(el => {
     const v = el.dataset.t, [a, b] = v.startsWith('mem') ? MEMORIES[+v.slice(3)] : v.split(' ').map(Number);
     return { el, a, b };
   });
 
-  /* ---- scroll position to film frame and shot time ---- */
+  /* ---- scroll position to shot time ----
+     Every stop is one screen of scrolling after the last, so stop n sits at n screens. */
+  shot.style.height = STOPS.length * 100 + 'vh';
   const convert = (v, from, to) => {
     let a = [0, 0], b = a;
     for (const [len, t] of PLAN) { a = b; b = [a[0] + len, t]; if (v <= b[from]) break; }
     return a[to] + (b[to] - a[to]) * clamp((v - a[from]) / (b[from] - a[from]));
   };
   const travel = STOPS.map(t => convert(t, 1, 0));
-  // How the camera eased between two stops when it was filmed: share of the way covered after share p of the frames.
-  const filmed = (p, i) => i ? .35 * p ** 3 * (p * (6 * p - 15) + 10) + .65 * p * p * (3 - 2 * p) : p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2;
-  const unfilmed = (k, i) => { let a = 0, b = 1; for (let n = 0; n < 18; n++) { const m = (a + b) / 2; filmed(m, i) < k ? a = m : b = m; } return (a + b) / 2; };
-  // Where each stop begins and ends, in screens from the top.
-  const spans = []; let length = 0;
-  STOPS.forEach((_, n) => { spans.push([length, length += REST[n] || 0]); length += (STEPS[n] || 0) * (PER_FRAME[n] || 0); });
-  function place(y) {
-    let n = spans.findLastIndex(s => y >= s[0]); if (n < 0) n = 0;
-    if (y <= spans[n][1] || n === STOPS.length - 1) return { frame: AT[n], time: STOPS[n] };
-    const u = (y - spans[n][1]) / (spans[n + 1][0] - spans[n][1]);
-    // The camera slows down at each stop but never halts on the way: half steady travel, half the filmed easing.
-    const k = (u + filmed(u, n)) / 2;
-    return { frame: AT[n] + STEPS[n] * unfilmed(k, n), time: convert(travel[n] + (travel[n + 1] - travel[n]) * k, 0, 1) };
-  }
-  shot.style.height = (length + 1) * 100 + 'vh';
-  $('#shelf').style.top = spans[STOPS.indexOf(SHELF_TIME)].reduce((a, b) => a + b) * 50 + 'vh';
+  const timeAt = n => {
+    const i = clamp(Math.floor(n), 0, STOPS.length - 2);
+    return convert(travel[i] + (travel[i + 1] - travel[i]) * clamp(n - i), 0, 1);
+  };
+  $('#shelf').style.top = STOPS.indexOf(SHELF_TIME) * 100 + 'vh';
 
   /* ---- loading ----
      Scrolling is held until the whole film has arrived. Browsers get the smallest format they play well. If the
      connection would need more than 45 seconds, the light version is fetched instead. If no film can load or play,
      the tour still works as twelve still pictures. */
   const root = document.documentElement, bar = $('.loading-bar');
-  let kind, player = null, ready = false, run = 0;
+  let kind, ready = false, stills = false, run = 0;
+  const TYPES = [
+    ['av1', 'video/mp4; codecs="av01.0.08M.08"'],
+    ['hevc', 'video/mp4; codecs="hvc1.1.6.L120.90"'],
+    ['h264', 'video/mp4; codecs="avc1.640028"'],
+  ];
   const open = () => { ready = true; root.classList.remove('loading'); };
+  const hold = () => {
+    // Someone who reloads at the end card has nothing to wait for.
+    if (scrollY > shot.offsetHeight - innerHeight / 2) open();
+  };
   const progress = part => {
     const pct = Math.floor(part * 100);
     bar.style.setProperty('--p', part); bar.setAttribute('aria-valuenow', pct);
     bar.querySelector('b').textContent = pct + '%';
   };
-  const wait = ms => new Promise(done => setTimeout(done, ms));
-  const mime = info => `video/mp4; codecs="${info.codec}"`;
-  const smooth = async info => {
-    if (!film.canPlayType(mime(info))) return false;
+  const smooth = async type => {
+    if (!film.canPlayType(type)) return false;
     try {
-      const able = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: mime(info), width: info.width, height: info.height, bitrate: 6e6, framerate: FPS } });
-      return able.supported && able.smooth;
+      const info = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: type, width: 1920, height: 1080, bitrate: 6e6, framerate: FPS } });
+      return info.supported && info.smooth;
     } catch { return true; }
   };
-  async function fetchFilm(name, info, job, light) {
-    const began = performance.now(), stop = new AbortController(), all = info.start + info.sizes.reduce((a, b) => a + b, 0);
-    const answer = await fetch(`assets/tour/${kind}-scroll-${name}.mp4`, { signal: stop.signal });
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  async function fetchFilm(name, job, light) {
+    const began = performance.now(), stop = new AbortController();
+    const answer = await fetch(`assets/tour/${kind}-${name}.mp4`, { signal: stop.signal });
     if (!answer.ok) throw Error(answer.status);
-    const bytes = new Uint8Array(all), reader = answer.body.getReader();
+    const all = +answer.headers.get('content-length') || 25e6, chunks = [], reader = answer.body.getReader();
     for (let got = 0; ;) {
       const { done, value } = await reader.read();
+      if (done) break;
       if (job !== run) { stop.abort(); return; }
-      if (done) { if (got < all) throw Error('cut short'); return bytes; }
-      bytes.set(value.subarray(0, all - got), got); got += value.length; progress(Math.min(.99, got / all));
+      chunks.push(value); got += value.length; progress(Math.min(.99, got / all));
       const spent = performance.now() - began;
       if (light && spent > 4000 && spent / got * all > 45000) { stop.abort(); throw 'slow'; }
     }
+    return new Blob(chunks, { type: 'video/mp4' });
   }
+  const accept = blob => new Promise((yes, no) => {
+    const old = film.src;
+    film.onloadeddata = () => yes(); film.onerror = () => no(Error('cannot play'));
+    film.src = URL.createObjectURL(blob); film.load();
+    if (old) URL.revokeObjectURL(old);
+  });
   async function load() {
-    kind = wide.matches ? 'wide' : 'tall';
-    const job = ++run; player?.stop(); player = null; stage.classList.remove('film', 'seek'); render();
-    let films, names = [];
-    for (let tries = 0; !films && tries < 3 && job === run; tries++) {
-      if (tries) await wait(300 * 3 ** tries);
-      try { const answer = await fetch('assets/tour/films.json'); if (answer.ok) films = await answer.json(); } catch {}
-    }
-    if (films) {
-      if (!navigator.connection?.saveData) for (const name of ['av1', 'hevc', 'h264']) if (films[`${kind}-${name}`] && await smooth(films[`${kind}-${name}`])) names.push(name);
-      names.push('light');
-    }
+    kind = wide.matches ? 'wide' : 'tall'; stage.classList.remove('film');
+    const job = ++run, names = [];
+    if (!navigator.connection?.saveData) for (const [name, type] of TYPES) if (await smooth(type)) names.push(name);
+    names.push('light');
     for (let n = 0, tries = 0; n < names.length && job === run;) {
-      const info = films[`${kind}-${names[n]}`];
       try {
-        const bytes = await fetchFilm(names[n], info, job, names[n] !== 'light');
+        const blob = await fetchFilm(names[n], job, names[n] !== 'light');
         if (job !== run) return;
-        // Drawing frames one by one is smoothest. Browsers that can't do that move a video to the right frame instead.
-        const made = await decoding(info, bytes).catch(() => seeking(info, bytes));
-        if (job !== run) return made.stop();
-        player = made; progress(1); render(); return open();
+        await accept(blob);
+        progress(1); stills = false; show(stop); return open();
       } catch (why) {
         if (job !== run) return;
         // One dropped connection must not end the tour, so ask again before giving up on a file.
@@ -121,136 +119,135 @@
         else await wait(500 * 3 ** tries);
       }
     }
-    if (job === run) open();
+    if (job === run) { stills = true; show(stop); open(); }
   }
 
-  /* ---- showing a frame ----
-     A player has show(frame, direction, frames per millisecond), which draws it as soon as it can, and has(frame). */
-  async function decoding(info, bytes) {
-    if (!window.VideoDecoder) throw Error('no decoder');
-    const setup = { codec: info.codec, codedWidth: info.width, codedHeight: info.height };
-    if (info.desc) setup.description = Uint8Array.from(atob(info.desc), c => c.charCodeAt(0));
-    if (!(await VideoDecoder.isConfigSupported(setup)).supported) throw Error('no decoder');
-    const starts = [info.start]; info.sizes.forEach((size, i) => starts.push(starts[i] + size));
-    const groups = new Map(), spare = [], ctx = canvas.getContext('2d', { alpha: false }), last = Math.ceil(info.sizes.length / GROUP) - 1;
-    canvas.width = info.width; canvas.height = info.height;
-    let decoder, busy = false, off = false, failed = 0, want = 0, way = 1, shown = -1, skim = false, cost = 30, backup = null;
-    const sheet = () => { const c = spare.pop() || document.createElement('canvas'); if (c.width !== info.width) { c.width = info.width; c.height = info.height; } return c; };
-    const begin = () => {
-      decoder = new VideoDecoder({
-        output: f => {
-          const n = Math.round(f.timestamp * FPS / 1e6), group = groups.get(Math.floor(n / GROUP));
-          if (group && !off) { const c = group[n % GROUP] || sheet(); c.getContext('2d', { alpha: false }).drawImage(f, 0, 0, info.width, info.height); group[n % GROUP] = c; }
-          f.close(); paint();
-        },
-        error: () => {},
-      });
-      decoder.configure(setup);
-    };
-    const find = n => groups.get(Math.floor(n / GROUP))?.[n % GROUP];
-    function paint() {
-      if (off || shown === want) return;
-      // While the right frame is on its way, show the closest one that is ready, never one past it.
-      let best = shown;
-      const closer = n => best < 0 || (n > best && n <= want) || (n < best && n >= want);
-      for (const [g, list] of groups) list.forEach((c, i) => { if (c && closer(g * GROUP + i)) best = g * GROUP + i; });
-      if (best === shown) return;
-      ctx.drawImage(find(best), 0, 0); shown = best; stage.classList.add('film');
-    }
-    async function fill() {
-      if (busy || off || backup) return;
-      busy = true;
-      for (;;) {
-        const g = Math.floor(want / GROUP), near = [g, g + way, g - way].filter(x => x >= 0 && x <= last);
-        for (const [k, list] of groups) if (!near.includes(k)) { groups.delete(k); list.forEach(c => c && spare.push(c)); }
-        // Racing through the film, the first frame of each group is enough. The rest follows when it slows down.
-        const quick = skim, next = (quick ? [g] : near).find(x => !groups.has(x) || (groups.get(x).part && !quick));
-        if (next === undefined || off) break;
-        const list = groups.get(next) || []; groups.set(next, list); list.part = quick;
-        const began = performance.now();
-        try {
-          if (decoder?.state !== 'configured') begin();
-          for (let n = next * GROUP; n < Math.min(info.sizes.length, next * GROUP + (quick ? 1 : GROUP)); n++)
-            decoder.decode(new EncodedVideoChunk({ type: n % GROUP ? 'delta' : 'key', timestamp: Math.round(n * 1e6 / FPS), data: bytes.subarray(starts[n], starts[n + 1]) }));
-          await decoder.flush(); failed = 0;
-          if (!quick) cost += (performance.now() - began - cost) * .3;
-        } catch {
-          // Browsers may take the decoder away from a page in the background. Start a new one, but not forever.
-          if (off) break;
-          groups.delete(next); list.forEach(c => c && spare.push(c));
-          if (decoder?.state !== 'closed') decoder?.close();
-          if (++failed > 3) { busy = false; throw Error('cannot play'); }
-          await wait(50 * failed);
-        }
-      }
-      busy = false;
-    }
-    const fallBack = async () => { if (backup) return; try { backup = await seeking(info, bytes); backup.show(want); } catch { if (!off) { player = null; stage.classList.remove('film', 'seek'); render(); } } };
-    const self = {
-      show(n, d, speed = 0) {
-        if (d) way = d;
-        // Moving faster than whole groups can be decoded? Then go from first frame to first frame, never past n.
-        skim = speed > .12 && speed * cost > GROUP * 1.2;
-        const key = Math.min(last, Math[way > 0 ? 'floor' : 'ceil'](n / GROUP)) * GROUP;
-        want = !skim ? n : shown >= 0 && (key - shown) * way < 0 && (n - shown) * way >= 0 ? shown : key;
-        if (backup) return backup.show(want);
-        paint(); fill().catch(fallBack);
-      },
-      has: n => backup ? true : !!find(n),
-      stop() { off = true; backup?.stop(); if (decoder && decoder.state !== 'closed') decoder.close(); groups.clear(); spare.length = 0; },
-    };
-    want = frameNow();
-    const tooLong = wait(8000).then(() => { throw Error('no decoder'); });
-    try { await Promise.race([fill(), tooLong]); if (!find(want)) throw Error('no decoder'); } catch (why) { self.stop(); throw why; }
-    tooLong.catch(() => {});
-    return self;
+  /* ---- the film ---- */
+  let now = 0;
+  const seek = frame => { film.currentTime = (frame + .5) / FPS; };
+  // Rest on stop n, without a flight.
+  function show(n) {
+    n = Math.min(n, STOPS.length - 1); now = STOPS[n];
+    poster.src = `assets/tour/${kind}-stop${n}.webp`;
+    if (!stills && film.src) {
+      seek(n ? starts[n - 1] + STEPS[n - 1] : 0);
+      film.addEventListener('seeked', () => stage.classList.add('film'), { once: true });
+    } else stage.classList.remove('film');
+    update();
   }
-  function seeking(info, bytes) {
-    return new Promise((yes, no) => {
-      const src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
-      let want = frameNow(), sent = -1;
-      const go = () => { if (film.seeking || sent === want) return; sent = want; film.currentTime = (want + .5) / FPS; };
-      film.onseeked = () => { stage.classList.add('film', 'seek'); go(); };
-      film.onerror = () => no(Error('cannot play'));
-      film.onloadeddata = () => { go(); yes({ show(n) { want = n; go(); }, has: () => true, stop() { film.onseeked = film.onloadeddata = film.onerror = null; film.removeAttribute('src'); film.load(); URL.revokeObjectURL(src); } }); };
-      film.src = src; film.load();
+  // Play stretch s from start to end. `at` hears how far along it is, from 0 to 1.
+  function playPart(s, at) {
+    const first = starts[s], last = first + parts[s], length = parts[s] / FPS / rate(s) * 1000;
+    return new Promise(done => {
+      let over = false;
+      const end = () => { if (over) return; over = true; clearTimeout(late); film.pause(); if (Math.abs(film.currentTime * FPS - last) > HOLD) seek(last); at(1); done(); };
+      // A phone in low power mode can refuse to play. Go to the end of the stretch instead of getting stuck.
+      const late = setTimeout(end, length * 1.6 + 1500);
+      const look = (_, data) => {
+        if (over) return;
+        const f = (data?.mediaTime ?? film.currentTime) * FPS;
+        // One frame into the held copies, so the picture on screen is surely the last one.
+        if (f >= last + 1) return end();
+        if (f >= first - .5) at(clamp((f - first) / (last - first)));
+        next();
+      };
+      const next = () => film.requestVideoFrameCallback ? film.requestVideoFrameCallback(look) : requestAnimationFrame(look);
+      film.playbackRate = rate(s);
+      seek(first); next();
+      film.play().then(() => stage.classList.add('film'), end);
     });
   }
-
-  /* ---- following the scroll ---- */
-  const screen = () => stage.clientHeight || innerHeight;
-  const here = () => clamp(scrollY / screen(), 0, length);
-  let y = here(), now = 0, shownFrame = -1, held = null, moving = false, before = 0, way = 1;
-  const frameNow = () => held ? held.frame : Math.round(place(y).frame);
-  // Without a film, or for people who ask for less motion, show the picture of the nearest stop.
-  const calm = () => !player || still.matches;
-  function render(speed = 0) {
-    const spot = place(y); now = spot.time;
-    if (calm()) {
-      const n = AT.reduce((best, f, i) => Math.abs(f - spot.frame) < Math.abs(AT[best] - spot.frame) ? i : best, 0), src = `assets/tour/${kind}-stop${n}.webp`;
-      now = STOPS[n]; if (poster.getAttribute('src') !== src) poster.src = src;
-      if (player) stage.classList.add('calm');
-    } else {
-      const frame = Math.round(spot.frame);
-      if (frame !== shownFrame) way = frame > shownFrame ? 1 : -1;
-      shownFrame = frame; stage.classList.remove('calm'); player.show(frame, way, speed);
-    }
+  function update() {
     caps.forEach(c => c.el.classList.toggle('on', !held && now >= c.a && now < c.b));
-    picks.classList.toggle('on', !held && Math.abs(now - SHELF_TIME) < .12);
-    hint.classList.toggle('off', y > .12);
+    picks.classList.toggle('on', !held && !flying && Math.abs(now - SHELF_TIME) < .12);
+    hint.classList.toggle('off', now > .4);
   }
-  // The camera glides after the scroll position, so the steps of a mouse wheel don't show.
-  function step(t) {
-    if (held) { moving = false; return; }
-    const goal = here(), dt = Math.min(50, t - before); before = t;
-    const was = place(y).frame;
-    y = calm() || Math.abs(goal - y) > 3 ? goal : y + (goal - y) * (1 - Math.exp(-dt / 100));
-    if (Math.abs(goal - y) < .002) y = goal;
-    render(y === goal ? 0 : Math.abs(place(y).frame - was) / dt);
-    if (y !== goal) requestAnimationFrame(step); else moving = false;
+
+  /* ---- one scroll, one stop ---- */
+  const CARD = STOPS.length; // the end card comes after the last stop
+  const screen = () => stage.clientHeight || innerHeight;
+  const here = () => scrollY / screen();
+  const jump = y => scrollTo({ top: y, behavior: 'instant' });
+  let flying = false, stop = 0, held = null;
+  const ease = k => k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2;
+  async function go(n) {
+    n = clamp(n, 0, CARD);
+    if (flying) return;
+    const from = scrollY, to = n * screen(), old = stop, near = Math.abs(n - old) === 1;
+    stop = n;
+    if (Math.abs(to - from) < 1 && n === old) return;
+    flying = true;
+    if (still.matches || !near) {
+      // No flight to wait for, so pause briefly instead: one spin of the wheel is still one stop.
+      jump(to); show(n); await wait(600);
+    } else if (n === CARD || old === CARD || stills) {
+      if (stills) show(n);
+      const t0 = performance.now();
+      await new Promise(done => {
+        const tick = t => { const k = clamp((t - t0) / 900); jump(from + (stop * screen() - from) * ease(k)); k < 1 ? requestAnimationFrame(tick) : done(); };
+        requestAnimationFrame(tick);
+      });
+    } else {
+      const i = Math.min(old, n), up = n > old;
+      picks.classList.remove('on');
+      await playPart(up ? i : STEPS.length + i, k => {
+        const e = ease(k); now = timeAt(up ? i + e : i + 1 - e);
+        jump(from + (stop * screen() - from) * e); update();
+      });
+      now = STOPS[n]; poster.src = `assets/tour/${kind}-stop${n}.webp`;
+    }
+    jump(stop * screen()); flying = false; update();
   }
-  const kick = () => { if (!moving && !held) { moving = true; before = performance.now() - 16; requestAnimationFrame(step); } };
-  addEventListener('scroll', kick, { passive: true });
+  // On the end card the page scrolls normally if the card is taller than the screen.
+  const free = down => stop === CARD && (down || here() > CARD + .01);
+  const idle = () => ready && !held && !flying && !lab.open;
+
+  // A trackpad keeps sending ever smaller events after the fingers lift. Those must not count as another scroll.
+  let wheelAt = 0, wheelSize = 0, wheelSum = 0;
+  addEventListener('wheel', e => {
+    if (e.ctrlKey || held || lab.open || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const down = e.deltaY > 0;
+    if (ready && !flying && free(down)) return;
+    e.preventDefault();
+    const size = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), gap = e.timeStamp - wheelAt;
+    const fresh = gap > 180 || size > wheelSize * 1.4 + 4 || (size === wheelSize && size >= 50);
+    if (gap > 180 || Math.sign(wheelSum) !== Math.sign(e.deltaY)) wheelSum = 0;
+    wheelAt = e.timeStamp; wheelSize = size;
+    if (!idle()) { wheelSum = 0; return; }
+    if (!fresh && !wheelSum) return;
+    wheelSum += e.deltaY < 0 ? -size : size;
+    if (Math.abs(wheelSum) >= 12) { wheelSum = 0; go(stop + (down ? 1 : -1)); }
+  }, { passive: false });
+
+  let touch = null;
+  addEventListener('touchstart', e => { touch = e.touches.length === 1 && !held && !lab.open ? { y: e.touches[0].clientY } : null; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (!touch || held || lab.open || e.touches.length > 1 || !e.cancelable) return;
+    const dy = touch.y - e.touches[0].clientY;
+    if (touch.free ??= ready && !flying && free(dy > 0)) return;
+    e.preventDefault();
+    if (!touch.used && Math.abs(dy) > 24 && idle()) { touch.used = true; go(stop + (dy > 0 ? 1 : -1)); }
+  }, { passive: false });
+
+  addEventListener('keydown', e => {
+    if (held || lab.open || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === ' ' && e.target.closest?.('a, button')) return;
+    const by = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1, Home: -CARD, End: CARD }[e.key];
+    if (!by || (idle() && free(by > 0) && Math.abs(by) === 1)) return;
+    e.preventDefault();
+    if (idle() && !e.repeat) go(stop + by);
+  });
+
+  // The scrollbar, a skip link or a reload can land between stops: finish at the closest one.
+  let landing;
+  addEventListener('scroll', () => {
+    clearTimeout(landing);
+    if (!flying) landing = setTimeout(() => {
+      if (flying || held) return;
+      const n = clamp(Math.round(here()), 0, CARD); if (n !== stop) { stop = n; show(n); }
+      if (here() < CARD) { const to = stop * screen(); if (Math.abs(scrollY - to) > 1) scrollTo({ top: to, behavior: still.matches ? 'instant' : 'smooth' }); }
+    }, 160);
+  }, { passive: true });
 
   /* ---- shelf ---- */
   function placePicks() {
@@ -270,24 +267,13 @@
   [...picks.children].forEach(b => { b.innerHTML = `<span>${b.textContent}</span>`; b.addEventListener('click', () => take(b)); });
 
   // The arm fetches item i, or puts it back.
-  async function fetchItem(i, back) {
-    if (calm()) return;
-    const first = FRAMES + i * GRAB, frame = k => k ? first + k - 1 : AT[STOPS.indexOf(SHELF_TIME)], from = back ? GRAB : 0;
-    const go = k => { held.frame = frame(k); player?.show(held.frame, back ? -1 : 1); };
-    go(back ? GRAB : 1);
-    for (let n = 0; n < 40 && player && !player.has(held.frame); n++) await wait(25);
-    const began = performance.now();
-    await new Promise(done => {
-      const tick = t => { const k = Math.min(GRAB, Math.max(1, Math.round((t - began) * FPS / 1000))); go(Math.abs(from - k)); k < GRAB && player ? requestAnimationFrame(tick) : done(); };
-      requestAnimationFrame(tick);
-    });
-  }
+  const fetchItem = (i, back) => stills || still.matches || !film.src ? Promise.resolve() : playPart(STEPS.length * 2 + (back ? 4 : 0) + i, () => {});
 
   async function take(button) {
     if (held) return;
     const story = document.getElementById(button.dataset.story);
-    held = { item: +button.dataset.item, button, frame: AT[STOPS.indexOf(SHELF_TIME)] };
-    document.documentElement.classList.add('held'); render();
+    held = { item: +button.dataset.item, button };
+    document.documentElement.classList.add('held'); update();
     $('#panel-title').textContent = story.querySelector('h3').textContent;
     $('#panel .body').replaceChildren(story.querySelector('.meta').cloneNode(true), story.querySelector('.story').cloneNode(true));
     await fetchItem(held.item);
@@ -299,7 +285,7 @@
     const { button, item } = held;
     await fetchItem(item, true); held = null;
     document.documentElement.classList.remove('held');
-    render(); kick(); button.focus({ preventScroll: true });
+    show(stop); button.focus({ preventScroll: true });
   });
   $('#panel .close').addEventListener('click', () => panel.close());
   panel.addEventListener('click', e => { if (e.target === panel && !inside(e)) panel.close(); });
@@ -334,16 +320,14 @@
   });
 
   /* ---- start ---- */
-  // Someone who reloads at the end card has nothing to wait for.
-  if (scrollY > shot.offsetHeight - innerHeight / 2) open();
-  load();
-  let size = 0;
+  stop = clamp(Math.round(here()), 0, CARD);
+  hold(); load();
+  let sized = false;
   new ResizeObserver(() => {
     placePicks();
-    // Turning a phone or resizing a window changes the length of the page: stay at the same spot.
-    const high = screen(), was = size; size = high;
-    if (was && was !== high && y < length) scrollTo({ top: y * high, behavior: 'instant' });
+    // Turning a phone or resizing a window changes the length of the page: stay at the same stop.
+    if (sized && !flying && stop < CARD) jump(stop * screen());
+    sized = true;
   }).observe(stage);
-  wide.addEventListener('change', () => { load(); placePicks(); });
-  still.addEventListener('change', () => render());
+  wide.addEventListener('change', () => { load(); placePicks(); show(stop); });
 }
