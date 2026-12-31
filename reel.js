@@ -81,11 +81,13 @@ export async function open(blob, canvas, fps, opening) {
     });
     function feed() {
       if (it.closed || it.error) return;
-      while (next <= end && decoder.decodeQueueSize < 8 && it.waiting.length < AHEAD) {
-        const f = frames[next++];
-        decoder.decode(new EncodedVideoChunk({ type: f.key ? 'key' : 'delta', timestamp: Math.round(f.n * 1e6 / fps), data: new Uint8Array(buffer, f.at, f.size) }));
-      }
-      if (next > end && !flushed) { flushed = true; decoder.flush().catch(() => {}); }
+      try {
+        while (next <= end && decoder.decodeQueueSize < 8 && it.waiting.length < AHEAD) {
+          const f = frames[next++];
+          decoder.decode(new EncodedVideoChunk({ type: f.key ? 'key' : 'delta', timestamp: Math.round(f.n * 1e6 / fps), data: new Uint8Array(buffer, f.at, f.size) }));
+        }
+        if (next > end && !flushed) { flushed = true; decoder.flush().catch(() => {}); }
+      } catch (why) { it.error = why; it.onframe?.(); }
     }
     function close() {
       it.closed = true; it.waiting.splice(0).forEach(w => w.frame.close());
