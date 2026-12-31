@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>Scroll test</title>
+<style>body{margin:0;background:#222;color:#eee;font:13px/1.4 monospace}iframe{border:0;display:block}pre{margin:8px;white-space:pre-wrap}</style>
+<pre id="out">starting</pre><div id="box"></div>
+<script type="module">
+const o = Object.fromEntries(location.hash.slice(1).split('&').map(p => p.split('=')));
+const mode = o.mode ?? 'allowed', phone = o.size === 'phone', old = o.js === 'old', path = o.path ?? 'full';
+const [W, H] = phone ? [390, 844] : [1280, 720], root = new URL('../', location.href).href, src = old ? root + 'scroll-test/old/' : root;
+const out = document.querySelector('#out'), lines = []; const log = t => { lines.push(t); out.textContent = lines.join('\n'); };
+const shim = `<script>{
+  const mode = ${JSON.stringify(mode)};
+  window.errs = []; addEventListener('error', e => errs.push(e.message)); addEventListener('unhandledrejection', e => errs.push('rejection ' + (e.reason?.message ?? e.reason)));
+  const P = HTMLMediaElement.prototype, V = HTMLVideoElement.prototype;
+  if (mode === 'blocked' || mode === 'nodraw') P.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+  if (mode === 'nodraw') delete window.VideoDecoder;
+  if (mode === 'reduced') { const m = matchMedia; window.matchMedia = q => q.includes('reduced') ? { matches: true, addEventListener() {} } : m.call(window, q); }
+  if (mode === 'nofilm') { const f = fetch; window.fetch = (u, x) => String(u).includes('.mp4') ? Promise.reject(Error('off')) : f(u, x); }
+  if (mode === 'stale') { // like Safari: a first request reports the frame already on screen
+    const r = V.requestVideoFrameCallback, last = new WeakMap(), live = new WeakSet();
+    V.requestVideoFrameCallback = function (cb) {
+      let used = false; const once = (t, d) => { if (!used) { used = true; last.set(this, d); live.add(this); setTimeout(() => live.delete(this), 100); cb(t, d); } };
+      if (!live.has(this) && last.has(this)) requestAnimationFrame(t => once(t, last.get(this)));
+      return r.call(this, once);
+    };
+  }
+}<\/script>`;
+let html = await (await fetch(src + 'index.html')).text();
+if (old) html = html.replace('"journey.css"', '"scroll-test/old/journey.css"').replace('"journey.js"', '"scroll-test/old/journey.js"');
+html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8"><base href="${root}">` + shim);
+const frame = document.createElement('iframe'); frame.width = W; frame.height = H; document.querySelector('#box').append(frame);
+frame.contentDocument.open(); frame.contentDocument.write(html); frame.contentDocument.close();
+const win = frame.contentWindow, doc = frame.contentDocument, S = 32;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const pen = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
+const still = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
+const cover = (c, el, w, h) => { if (!w) return; const k = Math.max(W / w, H / h), sw = W / k, sh = H / k; c.drawImage(el, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, S, S); };
+const layers = () => [...doc.querySelectorAll('.stage .poster, .stage video, .stage canvas, .stage .veil')];
+let source = '';
+const look = () => {
+  pen.globalAlpha = 1; pen.fillStyle = '#050d18'; pen.fillRect(0, 0, S, S); source = '';
+  for (const el of layers()) { const a = +win.getComputedStyle(el).opacity; if (!a) continue; pen.globalAlpha = a; cover(pen, el, el.videoWidth || el.naturalWidth || el.width, el.videoHeight || el.naturalHeight || el.height); source = el.className === 'veil' ? 'fade' : el.localName; }
+  return pen.getImageData(0, 0, S, S).data;
+};
+const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (S * S * 3); };
+const stops = await Promise.all([...Array(12)].map(async (_, n) => { const i = new Image(); i.src = `${root}assets/tour/${phone ? 'tall' : 'wide'}-stop${n}.webp`; await i.decode(); cover(still, i, i.width, i.height); return still.getImageData(0, 0, S, S).data; }));
+const t0 = performance.now(); let deco = '';
+while (doc.documentElement.classList.contains('loading') || !doc.querySelector('.stage')) { await wait(100); if (performance.now() - t0 > 60000) { log('never loaded'); break; } }
+await wait(800);
+log(`${old ? 'OLD' : 'NEW'} ${mode} ${W}x${H} loaded ${((performance.now() - t0) / 1000).toFixed(1)}s ${doc.querySelector('.stage video').videoWidth}w`);
+log('move        ms  pics maxgap biggest endoff via   (biggest = largest single change, as % of the change from start to end)');
+const swipe = down => {
+  if (!phone) return doc.querySelector('.stage').dispatchEvent(new win.WheelEvent('wheel', { deltaY: down ? 100 : -100, bubbles: true, cancelable: true }));
+  const el = doc.querySelector('.stage'), at = y => ({ touches: [new win.Touch({ identifier: 1, target: el, clientX: 200, clientY: y })], bubbles: true, cancelable: true });
+  const a = down ? 600 : 200, step = down ? -30 : 30;
+  el.dispatchEvent(new win.TouchEvent('touchstart', at(a))); el.dispatchEvent(new win.TouchEvent('touchmove', at(a + step / 2))); el.dispatchEvent(new win.TouchEvent('touchmove', at(a + step * 2)));
+  el.dispatchEvent(new win.TouchEvent('touchend', { touches: [], bubbles: true, cancelable: true }));
+};
+let stop = 0, worst = 0, fewest = 1e9, bad = 0;
+async function move(to, quick) {
+  const from = stop, begin = new Uint8ClampedArray(look()); let prev = begin, changed = performance.now(), start = changed, pics = 0, big = 0, gap = 0, via = '';
+  const y0 = win.scrollY; let lastAsk = 0, moved = false;
+  for (;;) {
+    const t = await new Promise(requestAnimationFrame), n = performance.now();
+    if (!moved && n - lastAsk > 200) { if (Math.abs(win.scrollY - y0) < 2 && pics === 0) { swipe(to > from); lastAsk = n; if (!moved) start = n; } }
+    const now = look(), d = diff(prev, now);
+    if (d > .15) { pics++; if (pics > 1) gap = Math.max(gap, n - changed); changed = n; big = Math.max(big, d); prev = new Uint8ClampedArray(now); via = source; moved = true; }
+    const quiet = n - Math.max(changed, start);
+    if (quiet > (quick ? 120 : 500) && (Math.abs(win.scrollY / doc.querySelector('.stage').clientHeight - to) < .01) && (moved || to === 12 || from === 12)) { if (doc.querySelector('.stage')) break; }
+    if (n - start > 12000) { via = 'STUCK'; break; }
+  }
+  stop = to;
+  const off = diff(prev, stops[Math.min(to, 11)]), whole = diff(begin, prev), pct = whole ? big / whole * 100 : 0, card = to === 12 || from === 12;
+  if (!card) { worst = Math.max(worst, pct); fewest = Math.min(fewest, pics); if (pct > 60 || pics < 10 || off > 6 || via === 'STUCK') bad++; }
+  log(`${String(from).padStart(2)} > ${String(to).padStart(2)} ${quick ? 'q' : ' '} ${String(Math.round(changed - start)).padStart(5)} ${String(pics).padStart(5)} ${String(Math.round(gap)).padStart(5)} ${pct.toFixed(0).padStart(5)}% ${off.toFixed(1).padStart(6)} ${via}`);
+}
+const routes = { full: [1,2,3,4,5,6,7,8,9,10,11,12,11,10,9,8,7,6,5,4,3,2,1,0], back: [1,2,3,4,'q',3,2,1,2,3,2,3,2,1] };
+let quick = false;
+for (const n of routes[path]) { if (n === 'q') quick = true; else await move(n, quick); }
+log(`RESULT bad moves ${bad}, fewest pictures ${fewest}, biggest single change ${worst.toFixed(0)}%, errors ${JSON.stringify(win.errs)}`);
+log('DONE');
+</script>

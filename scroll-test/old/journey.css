@@ -1,0 +1,110 @@
+/* Night palette, sampled from the renders so the shot and the page blend together */
+:root{color-scheme:dark;--bg:#050d18;--panel:#0b1a2b;--ink:#f4f7f5;--soft:#bccad5;--lime:#c8f073;--line:#22384c;--gut:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:80px}
+html{overscroll-behavior-y:none}
+html.held,html.loading{overflow:hidden}
+.stage{touch-action:pinch-zoom}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.025em;margin:0;text-wrap:balance}
+p,dl,dd,figure{margin:0}
+a{color:inherit;text-underline-offset:.2em}
+a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.sr,.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:12px;top:-80px;z-index:20;background:var(--lime);color:#0b1c2c;padding:12px 16px}
+.skip:focus{top:12px}
+
+.top{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:28px;height:60px;padding:0 var(--gut);background:linear-gradient(#050d18d9,#050d1800)}
+.top a{text-decoration:none;font-size:15px;padding:10px 0}
+.name{font:600 18px "Space Grotesk",system-ui,sans-serif;margin-right:auto}
+.top .pill{background:var(--lime);color:#0b1c2c;font-weight:700;font-size:16px;border-radius:99px;padding:9px 22px;box-shadow:0 2px 14px #050d1866}
+.top .pill:hover{background:#fff}
+
+/* the shot: height is set in journey.js from the scroll plan */
+#shot{position:relative;height:1800vh}
+.stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--bg)}
+.stage video,.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video{opacity:0}
+.stage.film video{opacity:1}
+#shelf{position:absolute;width:0;height:0}
+.cap{position:absolute;inset:0 0 auto;padding:76px var(--gut) 70px;background:linear-gradient(#050d18e0,#050d18a6 62%,#050d1800);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.cap.on{opacity:1;visibility:visible}
+.cap h2{font-size:clamp(28px,7.6vw,40px)}
+.cap p{margin-top:8px;color:#dbe4ea;max-width:32em}
+.hint{position:absolute;left:0;right:0;bottom:max(64px,calc(env(safe-area-inset-bottom) + 40px));text-align:center;font-weight:500;transition:opacity .3s}
+.hint::after{content:"";display:block;width:2px;height:28px;margin:10px auto 0;background:var(--lime)}
+.hint.off,.loading .hint{opacity:0}
+.loading-bar{position:absolute;left:50%;bottom:max(64px,calc(env(safe-area-inset-bottom) + 40px));width:220px;transform:translateX(-50%);text-align:center;font-weight:500;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;text-shadow:0 1px 8px #000}
+.loading .loading-bar{opacity:1;visibility:visible}
+.loading-bar b{display:inline-block;min-width:2.6em;text-align:left;font-variant-numeric:tabular-nums}
+.loading-bar i{display:block;height:4px;margin-top:10px;border-radius:9px;background:linear-gradient(var(--lime),var(--lime)) 0/calc(var(--p,0)*100%) 100% no-repeat #ffffff40}
+.picks{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;pointer-events:none}
+.picks.on{opacity:1;visibility:visible;transition:opacity .3s}
+.picks button{position:absolute;transform:translate(-50%,0);pointer-events:auto;background:none;border:0;padding:0;display:flex;align-items:flex-end;justify-content:center;font-weight:500;font-size:14px;line-height:1.15}
+.picks button span{background:#050d18e6;border:1px solid var(--lime);border-radius:99px;padding:9px 13px;white-space:nowrap}
+.picks button:hover span{background:var(--lime);color:#0b1c2c}
+
+#panel{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:54vh;max-height:54svh;overflow-y:auto;overscroll-behavior:contain;border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--panel);color:var(--ink);padding:22px var(--gut) max(28px,env(safe-area-inset-bottom))}
+#panel::backdrop{background:none}
+#panel h2{font-size:28px;padding-right:128px}
+#panel .close{position:sticky;top:0;float:right;background:var(--lime);color:#0b1c2c;border:0;border-radius:99px;font-weight:700;font-size:15px;padding:9px 16px}
+#panel[open]{animation:up .35s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.story p{margin-top:14px;color:var(--soft);max-width:38em}
+.story a{color:var(--lime)}
+.meta{margin-top:8px;color:var(--ink);font-weight:500}
+
+.wrap{padding:clamp(56px,8vw,110px) var(--gut) 0;max-width:calc(1180px + 10vw);margin:auto}
+article{padding:36px 0;border-bottom:1px solid var(--line)}
+article:last-child{border:0}
+h3{font-size:clamp(23px,2.6vw,30px)}
+figure img{display:block;width:100%;height:auto;border-radius:12px}
+figcaption{padding-top:10px;color:var(--soft);font-size:15px}
+.story figure{margin-top:22px;max-width:640px}
+.refs{display:flex;flex-wrap:wrap;gap:2px 20px}
+.refs a{padding:6px 0;color:var(--lime);font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;margin-top:18px!important}
+.links a{padding:11px 0;overflow-wrap:anywhere}
+.links .main{background:var(--lime);color:#0b1c2c;font-weight:700;text-decoration:none;padding:11px 24px;border-radius:99px}
+/* the end card */
+#contact{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:90px var(--gut) max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse 90% 60% at 50% 42%,#12314d,var(--bg))}
+#contact>div{margin:auto;text-align:center}
+#contact h2{font-size:clamp(48px,10vw,112px)}
+#contact p{margin:18px auto 0;font-size:clamp(18px,1.6vw,22px);max-width:30em}
+#contact .links{justify-content:center;margin-top:30px!important}
+footer{margin-top:40px;text-align:center;color:var(--soft);font-size:13px;line-height:1.5;max-width:80em;margin-inline:auto}
+/* the arm people can move */
+.try{background:var(--lime);color:#0b1c2c;border:0;border-radius:99px;font-weight:700;padding:11px 22px;margin-top:8px}
+.try:hover,#lab .main:hover,#lab .close:hover{background:#fff}
+#lab{position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:#0b1a2b;color:var(--ink);overflow:hidden}
+#lab .view,#lab canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#lab canvas{outline-offset:-4px}
+#lab output{position:absolute;left:var(--gut);right:var(--gut);bottom:max(82px,calc(env(safe-area-inset-bottom) + 78px));text-align:center;font-weight:500;text-shadow:0 1px 8px #0b1a2b;pointer-events:none}
+#lab dl{position:absolute;left:var(--gut);top:84px;display:grid;grid-template-columns:auto auto;gap:4px 16px;pointer-events:none}
+#lab dl div{display:contents}
+#lab dt{font-size:14px;color:var(--soft);align-self:center}
+#lab dd{font:600 20px "Space Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+#lab .acts{position:absolute;left:12px;right:12px;bottom:max(22px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+#lab button{white-space:nowrap;border:1px solid var(--line);background:#0b1a2be6;border-radius:99px;font-weight:700;font-size:15px;padding:11px 18px}
+#lab button:hover{border-color:var(--lime)}
+#lab .main,#lab .close{background:var(--lime);color:#0b1c2c;border-color:var(--lime)}
+#lab .close{position:absolute;top:max(16px,env(safe-area-inset-top));right:var(--gut)}
+#lab:not(.ready) .acts,#lab:not(.ready) dl{visibility:hidden}
+@media(max-width:480px){#lab button{font-size:14px;padding:11px 13px}#lab .acts{gap:7px}}
+@media(max-height:480px){#lab dl{top:20px}#lab dd{font-size:16px}}
+/* phones: lift the scene while a story is open so the held item clears the sheet */
+.stage video{transition:transform .35s ease-out}
+@media(max-aspect-ratio:899/1000){.reading .stage video{transform:translateY(-11%)}}
+/* wide screens: captions sit low on the left, the story opens on the right */
+@media(min-aspect-ratio:9/10){
+  .cap{inset:auto auto 0 0;width:min(820px,72vw);padding:170px 200px clamp(36px,7vh,72px) var(--gut);background:radial-gradient(ellipse 100% 100% at 0 100%,#050d18f2 48%,#050d18b8 72%,#050d1800)}
+  .cap h2{font-size:clamp(30px,3.6vw,54px)}
+  .cap p{font-size:clamp(17px,1.35vw,20px)}
+  .picks button{font-size:15px}
+  #panel{inset:0 0 0 auto;width:min(46vw,620px);height:100%;max-height:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:84px 40px 40px}
+  #panel h2{font-size:34px;padding-right:140px}
+  @keyframes up{from{transform:translateX(40px);opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.cap,.picks,.hint,.stage video{transition:none}#panel[open]{animation:none}}
+@media(max-height:480px){.picks button{font-size:12px}.picks button span{padding:7px 8px}}
