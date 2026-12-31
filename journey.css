@@ -24,9 +24,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* the shot: height is set in journey.js from the scroll plan */
 #shot{position:relative;height:1800vh}
 .stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--bg)}
-.stage video,.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.stage video{opacity:0}
-.stage.film video{opacity:1}
+.stage video,.stage canvas,.poster,.veil{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video,.stage canvas,.veil{opacity:0}
+.stage.film video.on,.stage.drawn canvas{opacity:1}
 #shelf{position:absolute;width:0;height:0}
 .cap{position:absolute;inset:0 0 auto;padding:76px var(--gut) 70px;background:linear-gradient(#050d18e0,#050d18a6 62%,#050d1800);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
 .cap.on{opacity:1;visibility:visible}
@@ -94,8 +94,8 @@ footer{margin-top:40px;text-align:center;color:var(--soft);font-size:13px;line-h
 @media(max-width:480px){#lab button{font-size:14px;padding:11px 13px}#lab .acts{gap:7px}}
 @media(max-height:480px){#lab dl{top:20px}#lab dd{font-size:16px}}
 /* phones: lift the scene while a story is open so the held item clears the sheet */
-.stage video{transition:transform .35s ease-out}
-@media(max-aspect-ratio:899/1000){.reading .stage video{transform:translateY(-11%)}}
+.stage video,.stage canvas{transition:transform .35s ease-out}
+@media(max-aspect-ratio:899/1000){.reading .stage :is(video,canvas){transform:translateY(-11%)}}
 /* wide screens: captions sit low on the left, the story opens on the right */
 @media(min-aspect-ratio:9/10){
   .cap{inset:auto auto 0 0;width:min(820px,72vw);padding:170px 200px clamp(36px,7vh,72px) var(--gut);background:radial-gradient(ellipse 100% 100% at 0 100%,#050d18f2 48%,#050d18b8 72%,#050d1800)}
@@ -106,5 +106,5 @@ footer{margin-top:40px;text-align:center;color:var(--soft);font-size:13px;line-h
   #panel h2{font-size:34px;padding-right:140px}
   @keyframes up{from{transform:translateX(40px);opacity:0}}
 }
-@media(prefers-reduced-motion:reduce){.cap,.picks,.hint,.stage video{transition:none}#panel[open]{animation:none}}
+@media(prefers-reduced-motion:reduce){.cap,.picks,.hint,.stage video,.stage canvas{transition:none}#panel[open]{animation:none}}
 @media(max-height:480px){.picks button{font-size:12px}.picks button span{padding:7px 8px}}

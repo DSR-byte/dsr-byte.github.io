@@ -24,7 +24,9 @@
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const pad = (n, w) => String(n).padStart(w, '0');
   const wide = matchMedia('(min-aspect-ratio: 9/10)'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const shot = $('#shot'), stage = $('.stage'), film = $('.stage video'), poster = $('.poster');
+  const shot = $('#shot'), stage = $('.stage'), poster = $('.poster'), veil = $('.veil');
+  // Two copies of the film: one waits at the stretch ahead and the other at the stretch back, so either starts at once.
+  const films = [...document.querySelectorAll('.stage video')];
   const picks = $('.picks'), panel = $('#panel'), hint = $('.hint');
 
   const parts = [...STEPS, ...STEPS, ...Array(8).fill(GRAB)];
@@ -53,7 +55,7 @@
   /* ---- loading ----
      Scrolling is held until the whole film has arrived. Browsers get the smallest format they play well. If the
      connection would need more than 45 seconds, the light version is fetched instead. If no film can load or play,
-     the tour still works as twelve still pictures. */
+     the tour still works as twelve still pictures, each fading into the next. */
   const root = document.documentElement, bar = $('.loading-bar');
   let kind, ready = false, stills = false, run = 0;
   const TYPES = [
@@ -72,11 +74,15 @@
     bar.querySelector('b').textContent = pct + '%';
   };
   const smooth = async type => {
-    if (!film.canPlayType(type)) return false;
+    if (!films[0].canPlayType(type)) return false;
     try {
       const info = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: type, width: 1920, height: 1080, bitrate: 6e6, framerate: FPS } });
       return info.supported && info.smooth;
     } catch { return true; }
+  };
+  // Can this browser hand us the film's frames one by one?
+  const drawable = async type => {
+    try { return (await VideoDecoder.isConfigSupported({ codec: /"(.+)"/.exec(type)[1], codedWidth: 1920, codedHeight: 1080 })).supported; } catch { return false; }
   };
   const wait = ms => new Promise(done => setTimeout(done, ms));
   async function fetchFilm(name, job, light) {
@@ -94,22 +100,40 @@
     }
     return new Blob(chunks, { type: 'video/mp4' });
   }
-  const accept = blob => new Promise((yes, no) => {
-    const old = film.src;
+  const accept = (film, url) => new Promise((yes, no) => {
+    film.parked = null;
     film.onloadeddata = () => yes(); film.onerror = () => no(Error('cannot play'));
-    film.src = URL.createObjectURL(blob); film.load();
-    if (old) URL.revokeObjectURL(old);
+    // A phone saving power may read only the start of a film until it plays. That is enough to go on with.
+    film.onloadedmetadata = () => setTimeout(yes, 3000);
+    film.src = url; film.load();
   });
+  async function mount(blob) {
+    reel?.close(); reel = null; loaded = blob;
+    showing++; stage.classList.remove('film', 'drawn');
+    try { reel = await (await import('./reel.js')).open(blob, $('.stage canvas'), FPS, resting(Math.min(stop, N))); }
+    catch { await mountVideo(); }
+  }
+  // Where the film can't be drawn, two video elements play it.
+  async function mountVideo() {
+    const old = films[0].src, url = URL.createObjectURL(loaded);
+    const back = accept(films[1], url).catch(() => {});
+    await accept(films[0], url); await back;
+    if (old) URL.revokeObjectURL(old);
+  }
   async function load() {
-    kind = wide.matches ? 'wide' : 'tall'; stage.classList.remove('film');
-    const job = ++run, names = [];
-    if (!navigator.connection?.saveData) for (const [name, type] of TYPES) if (await smooth(type)) names.push(name);
-    names.push('light');
+    kind = wide.matches ? 'wide' : 'tall'; stage.classList.remove('film', 'drawn');
+    reel?.close(); reel = loaded = null;
+    // The picture for the opening is chosen in the HTML. From here on it changes with the stops.
+    poster.parentNode.querySelector('source')?.remove(); poster.src = picture(Math.min(stop, STOPS.length - 1));
+    const job = ++run, names = [], rest = []; preload();
+    if (!navigator.connection?.saveData) for (const [name, type] of TYPES) if (await smooth(type)) (await drawable(type) ? names : rest).push(name);
+    names.push(...rest, 'light');
     for (let n = 0, tries = 0; n < names.length && job === run;) {
       try {
         const blob = await fetchFilm(names[n], job, names[n] !== 'light');
         if (job !== run) return;
-        await accept(blob);
+        await mount(blob);
+        if (job !== run) return;
         progress(1); stills = false; show(stop); return open();
       } catch (why) {
         if (job !== run) return;
@@ -119,44 +143,91 @@
         else await wait(500 * 3 ** tries);
       }
     }
-    if (job === run) { stills = true; show(stop); open(); }
+    if (job === run) { stills = true; preload(); show(stop); open(); }
   }
 
   /* ---- the film ---- */
-  let now = 0;
-  const seek = frame => { film.currentTime = (frame + .5) / FPS; };
+  let now = 0, loaded, reel = null, showing = 0;
+  const N = STEPS.length, picture = n => `assets/tour/${kind}-stop${n}.webp`;
+  // The pictures are needed only where the film isn't used.
+  const preload = () => { if (still.matches || stills) STOPS.forEach((_, n) => { new Image().src = picture(n); }); };
+  // The frame that shows stop n, at the end of the stretch that leads there.
+  const resting = n => n ? starts[n - 1] + STEPS[n - 1] : 0;
+  const lane = s => s >= N && s < N * 2 && films[1].readyState ? films[1] : films[0];
+  // Leave a film paused on a frame, ready to start from it. Done once that frame has arrived.
+  const park = (film, frame) => {
+    if (film.parked !== frame) { film.parked = frame; film.currentTime = (frame + .5) / FPS; }
+    return !film.seeking ? Promise.resolve() : Promise.race([wait(1500), new Promise(done => film.addEventListener('seeked', done, { once: true }))]);
+  };
+  // At stop n, the first frame ahead and the first frame back both show the stop itself. Get ready to go on the same way
+  // first, then the other, so the two don't slow each other down. A scroll in the meantime cancels the rest.
+  let cues = 0;
+  async function cue(n, back) {
+    if (reel) return reel.prepare([n < N && n, n > 0 && N + n - 1].filter(s => s !== false).map(s => [starts[s], starts[s] + parts[s]]));
+    const turn = ++cues, ways = [n < N && [films[0], starts[n]], n > 0 && [lane(N + n - 1), starts[N + n - 1]]];
+    for (const way of back ? ways.reverse() : ways) if (way && turn === cues) await park(...way);
+  }
+  const front = film => {
+    films.forEach(f => f.classList.toggle('on', f === film));
+    stage.classList.add('film'); stage.classList.remove('drawn');
+  };
   // Rest on stop n, without a flight.
-  function show(n) {
+  async function show(n) {
     n = Math.min(n, STOPS.length - 1); now = STOPS[n];
-    poster.src = `assets/tour/${kind}-stop${n}.webp`;
-    if (!stills && film.src) {
-      seek(n ? starts[n - 1] + STEPS[n - 1] : 0);
-      film.addEventListener('seeked', () => stage.classList.add('film'), { once: true });
-    } else stage.classList.remove('film');
-    update();
+    poster.src = picture(n); update();
+    const turn = ++showing;
+    if (reel) try {
+      await reel.still(resting(n));
+      if (turn === showing) { stage.classList.add('drawn'); cue(n); }
+      return;
+    } catch { if (turn === showing) stage.classList.remove('film', 'drawn'); return; }
+    if (stills || !films[0].src) return stage.classList.remove('film', 'drawn');
+    await cue(n, n === N);
+    if (turn !== showing) return;
+    const film = n < N ? films[0] : lane(N * 2 - 1);
+    if (film.readyState > 1 && !film.seeking) front(film); else stage.classList.remove('film', 'drawn');
   }
-  // Play stretch s from start to end. `at` hears how far along it is, from 0 to 1.
-  function playPart(s, at) {
-    const first = starts[s], last = first + parts[s], length = parts[s] / FPS / rate(s) * 1000;
-    return new Promise(done => {
-      let over = false;
-      const end = () => { if (over) return; over = true; clearTimeout(late); film.pause(); if (Math.abs(film.currentTime * FPS - last) > HOLD) seek(last); at(1); done(); };
-      // A phone in low power mode can refuse to play. Go to the end of the stretch instead of getting stuck.
-      const late = setTimeout(end, length * 1.6 + 1500);
-      const look = (_, data) => {
-        if (over) return;
-        const f = (data?.mediaTime ?? film.currentTime) * FPS;
-        // One frame into the held copies, so the picture on screen is surely the last one.
-        if (f >= last + 1) return end();
-        if (f >= first - .5) at(clamp((f - first) / (last - first)));
-        next();
-      };
-      const next = () => film.requestVideoFrameCallback ? film.requestVideoFrameCallback(look) : requestAnimationFrame(look);
-      film.playbackRate = rate(s);
-      seek(first); next();
-      film.play().then(() => stage.classList.add('film'), end);
-    });
+  // Fade to stop n.
+  async function fade(n) {
+    now = STOPS[n]; update();
+    veil.src = picture(n); await Promise.race([veil.decode().catch(() => {}), wait(1500)]);
+    const cover = veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-in-out', fill: 'forwards' });
+    await cover.finished; await show(n); cover.cancel();
   }
+  // Play stretch s from start to end. `at` hears how far along it is, from 0 to 1. Answers false if nothing moved.
+  async function playPart(s, at) {
+    const first = starts[s], last = first + parts[s], film = lane(s);
+    if (!loaded) return false;
+    showing++; cues++;
+    if (reel) try {
+      await reel.play(first, last, rate(s), k => { stage.classList.add('drawn'); at(k); });
+      return true;
+    } catch { reel.close(); reel = null; mountVideo().catch(() => { stills = true; }); return false; }
+    await park(film, first);
+    return roll(film, s, first, last, at);
+  }
+  // Answers false if the browser won't play.
+  const roll = (film, s, first, last, at) => new Promise(done => {
+    let over = false, moved = false;
+    const end = ok => { if (over) return; over = true; clearTimeout(late); clearTimeout(start); film.pause(); film.parked = null; if (ok) at(1); done(ok); };
+    const late = setTimeout(() => {
+      if (moved) film.currentTime = (last + .5) / FPS;
+      end(moved);
+    }, parts[s] / FPS / rate(s) * 1600 + 1500);
+    const start = setTimeout(() => { if (!moved) end(false); }, 2500);
+    const look = (_, data) => {
+      if (over) return;
+      const f = (data?.mediaTime ?? film.currentTime) * FPS;
+      // Safari can first report the frame it showed before the last seek. Believe the end only once the clock agrees.
+      // One frame into the held copies, so the picture on screen is surely the last one.
+      if (f >= last + 1 && film.currentTime * FPS >= last) return end(true);
+      if (f >= first - .5 && f <= last + 1) { if (!moved) { moved = true; front(film); } at(clamp((f - first) / (last - first))); }
+      next();
+    };
+    const next = () => film.requestVideoFrameCallback ? film.requestVideoFrameCallback(look) : requestAnimationFrame(look);
+    film.playbackRate = rate(s); film.parked = null;
+    next(); film.play().catch(() => end(moved));
+  });
   function update() {
     caps.forEach(c => c.el.classList.toggle('on', !held && now >= c.a && now < c.b));
     picks.classList.toggle('on', !held && !flying && Math.abs(now - SHELF_TIME) < .12);
@@ -176,25 +247,27 @@
     const from = scrollY, to = n * screen(), old = stop, near = Math.abs(n - old) === 1;
     stop = n;
     if (Math.abs(to - from) < 1 && n === old) return;
-    flying = true;
+    flying = true; picks.classList.remove('on');
+    const card = n === CARD || old === CARD;
     if (still.matches || !near) {
-      // No flight to wait for, so pause briefly instead: one spin of the wheel is still one stop.
-      jump(to); show(n); await wait(600);
-    } else if (n === CARD || old === CARD || stills) {
-      if (stills) show(n);
+      // No flight to wait for, so fade and pause briefly instead: one spin of the wheel is still one stop.
+      jump(to);
+      if (card) { show(n); (n === CARD ? $('#contact') : stage).animate([{ opacity: 0 }, { opacity: 1 }], 350); await wait(600); }
+      else await Promise.all([fade(n), wait(600)]);
+    } else if (card) {
       const t0 = performance.now();
       await new Promise(done => {
         const tick = t => { const k = clamp((t - t0) / 900); jump(from + (stop * screen() - from) * ease(k)); k < 1 ? requestAnimationFrame(tick) : done(); };
         requestAnimationFrame(tick);
       });
     } else {
+      // The picture stays put while the page moves under it, so the page can go to the new stop right away.
       const i = Math.min(old, n), up = n > old;
-      picks.classList.remove('on');
-      await playPart(up ? i : STEPS.length + i, k => {
-        const e = ease(k); now = timeAt(up ? i + e : i + 1 - e);
-        jump(from + (stop * screen() - from) * e); update();
+      jump(to);
+      const moved = !stills && await playPart(up ? i : N + i, k => {
+        const e = ease(k); now = timeAt(up ? i + e : i + 1 - e); update();
       });
-      now = STOPS[n]; poster.src = `assets/tour/${kind}-stop${n}.webp`;
+      if (moved) { now = STOPS[n]; poster.src = picture(n); cue(n, !up); } else await fade(n);
     }
     jump(stop * screen()); flying = false; update();
   }
@@ -267,7 +340,7 @@
   [...picks.children].forEach(b => { b.innerHTML = `<span>${b.textContent}</span>`; b.addEventListener('click', () => take(b)); });
 
   // The arm fetches item i, or puts it back.
-  const fetchItem = (i, back) => stills || still.matches || !film.src ? Promise.resolve() : playPart(STEPS.length * 2 + (back ? 4 : 0) + i, () => {});
+  const fetchItem = (i, back) => stills || still.matches || !loaded ? Promise.resolve() : playPart(N * 2 + (back ? 4 : 0) + i, () => {});
 
   async function take(button) {
     if (held) return;
