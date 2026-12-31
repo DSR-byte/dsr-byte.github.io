@@ -104,19 +104,21 @@
     film.src = url; film.load();
   });
   async function mount(blob) {
-    const old = films[0].src, url = URL.createObjectURL(blob);
+    reel?.close(); reel = null; loaded = blob;
     showing++; stage.classList.remove('film', 'drawn');
+    try { reel = await (await import('./reel.js')).open(blob, $('.stage canvas'), FPS, resting(Math.min(stop, N))); }
+    catch { await mountVideo(); }
+  }
+  // Where the film can't be drawn, two video elements play it.
+  async function mountVideo() {
+    const old = films[0].src, url = URL.createObjectURL(loaded);
     const back = accept(films[1], url).catch(() => {});
     await accept(films[0], url); await back;
     if (old) URL.revokeObjectURL(old);
-    // Find out now, while it is still hidden, whether this browser lets the film play.
-    reel = null; loaded = blob;
-    blocked = await Promise.race([films[0].play().then(() => false, why => why.name === 'NotAllowedError'), wait(1000).then(() => false)]);
-    films[0].pause(); films[0].parked = null;
-    if (blocked) await draw().catch(() => {});
   }
   async function load() {
-    kind = wide.matches ? 'wide' : 'tall'; stage.classList.remove('film');
+    kind = wide.matches ? 'wide' : 'tall'; stage.classList.remove('film', 'drawn');
+    reel?.close(); reel = loaded = null;
     // The picture for the opening is chosen in the HTML. From here on it changes with the stops.
     poster.parentNode.querySelector('source')?.remove(); poster.src = picture(Math.min(stop, STOPS.length - 1));
     const job = ++run, names = []; preload();
@@ -141,10 +143,12 @@
   }
 
   /* ---- the film ---- */
-  let now = 0, loaded, blocked = false, reel = null, showing = 0;
+  let now = 0, loaded, reel = null, showing = 0;
   const N = STEPS.length, picture = n => `assets/tour/${kind}-stop${n}.webp`;
   // The pictures are needed only where the film isn't used.
   const preload = () => { if (still.matches || stills) STOPS.forEach((_, n) => { new Image().src = picture(n); }); };
+  // The frame that shows stop n, at the end of the stretch that leads there.
+  const resting = n => n ? starts[n - 1] + STEPS[n - 1] : 0;
   const lane = s => s >= N && s < N * 2 && films[1].readyState ? films[1] : films[0];
   // Leave a film paused on a frame, ready to start from it. Done once that frame has arrived.
   const park = (film, frame) => {
@@ -155,6 +159,7 @@
   // first, then the other, so the two don't slow each other down. A scroll in the meantime cancels the rest.
   let cues = 0;
   async function cue(n, back) {
+    if (reel) return reel.prepare([n < N && n, n > 0 && N + n - 1].filter(s => s !== false).map(s => [starts[s], starts[s] + parts[s]]));
     const turn = ++cues, ways = [n < N && [films[0], starts[n]], n > 0 && [lane(N + n - 1), starts[N + n - 1]]];
     for (const way of back ? ways.reverse() : ways) if (way && turn === cues) await park(...way);
   }
@@ -167,6 +172,11 @@
     n = Math.min(n, STOPS.length - 1); now = STOPS[n];
     poster.src = picture(n); update();
     const turn = ++showing;
+    if (reel) try {
+      await reel.still(resting(n));
+      if (turn === showing) { stage.classList.add('drawn'); cue(n); }
+      return;
+    } catch { return stage.classList.remove('film', 'drawn'); }
     if (stills || !films[0].src) return stage.classList.remove('film', 'drawn');
     await cue(n, n === N);
     if (turn !== showing) return;
@@ -185,18 +195,13 @@
     const first = starts[s], last = first + parts[s], film = lane(s);
     if (!loaded) return false;
     showing++; cues++;
-    if (!blocked) {
-      await park(film, first);
-      if (await roll(film, s, first, last, at)) return true;
-    }
-    // A phone in Low Power Mode refuses to play video, so draw the same frames instead.
-    try {
-      const paint = await draw(), begin = k => { stage.classList.add('drawn'); at(k); };
-      await paint(first, last, rate(s), begin);
-      blocked = true; return true;
-    } catch { return false; }
+    if (reel) try {
+      await reel.play(first, last, rate(s), k => { stage.classList.add('drawn'); at(k); });
+      return true;
+    } catch { reel = null; mountVideo().catch(() => { stills = true; }); return false; }
+    await park(film, first);
+    return roll(film, s, first, last, at);
   }
-  const draw = () => reel ??= import('./reel.js').then(m => m.open(loaded, $('.stage canvas'), FPS));
   // Answers false if the browser won't play.
   const roll = (film, s, first, last, at) => new Promise(done => {
     let over = false, moved = false;
@@ -331,7 +336,7 @@
   [...picks.children].forEach(b => { b.innerHTML = `<span>${b.textContent}</span>`; b.addEventListener('click', () => take(b)); });
 
   // The arm fetches item i, or puts it back.
-  const fetchItem = (i, back) => stills || still.matches || !films[0].src ? Promise.resolve() : playPart(N * 2 + (back ? 4 : 0) + i, () => {});
+  const fetchItem = (i, back) => stills || still.matches || !loaded ? Promise.resolve() : playPart(N * 2 + (back ? 4 : 0) + i, () => {});
 
   async function take(button) {
     if (held) return;

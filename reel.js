@@ -1,5 +1,6 @@
-// Draws a stretch of the tour film onto a canvas, frame by frame. Used when the browser won't play a video, as an
-// iPhone in Low Power Mode won't. The film is already on the device, so nothing is downloaded here.
+// Draws the tour film onto a canvas, frame by frame, from the file that is already on the device. A video element has to
+// search the file before it can play from another place, and some browsers do that badly or refuse to play at all. This
+// has neither problem, and going back works exactly like going forward.
 
 const HEVC = 'hvc1.1.6.L120.90', AV1 = 'av01.0.08M.08';
 
@@ -53,62 +54,96 @@ export function index(buffer, fps) {
   return { config, frames };
 }
 
-export async function open(blob, canvas, fps) {
+// Throws if this browser can't decode the film. Otherwise the first picture is on the canvas once it answers.
+export async function open(blob, canvas, fps, opening) {
   const buffer = await blob.arrayBuffer(), { config, frames } = index(buffer, fps);
   if (!(await VideoDecoder.isConfigSupported(config)).supported) throw Error('cannot draw');
-  const pen = canvas.getContext('2d', { alpha: false });
+  const pen = canvas.getContext('2d', { alpha: false }), AHEAD = 6;
+  const put = frame => {
+    const w = frame.displayWidth, h = frame.displayHeight;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    pen.drawImage(frame, 0, 0, w, h); frame.close();
+  };
 
-  // Draw frames first to last. `at` hears how far along it is, from 0 to 1.
-  return (first, last, speed, at) => new Promise((done, fail) => {
-    const waiting = []; // decoded frames not shown yet, in showing order
-    let over = false, flushed = false, shown = first - 1, zero, asked, next = 0, end = 0;
+  // Decodes frames first to last, a few ahead of the one on screen. `waiting` holds them in showing order.
+  function stretch(first, last) {
+    let next = 0, end = 0, flushed = false;
     frames.forEach((f, i) => { if (f.key && f.n <= first) next = i; if (f.n <= last) end = i; });
-    const finish = error => {
-      if (over) return;
-      over = true; waiting.forEach(w => w.frame.close()); if (decoder.state !== 'closed') decoder.close();
-      error ? fail(error) : done();
-    };
+    const it = { first, last, shown: first - 1, waiting: [], error: null, onframe: null, feed, close };
     const decoder = new VideoDecoder({
       output(frame) {
         const n = Math.round(frame.timestamp * fps / 1e6);
-        if (over || n < first || n <= shown) return frame.close();
-        waiting.push({ n, frame }); waiting.sort((a, b) => a.n - b.n);
+        if (it.closed || n <= it.shown || n > last) frame.close();
+        else { it.waiting.push({ n, frame }); it.waiting.sort((a, b) => a.n - b.n); it.onframe?.(); }
+        feed();
       },
-      error: finish,
+      error(why) { it.error = why; it.onframe?.(); },
     });
-    const feed = () => {
-      while (next <= end && decoder.decodeQueueSize < 8 && waiting.length < 8) {
+    function feed() {
+      if (it.closed || it.error) return;
+      while (next <= end && decoder.decodeQueueSize < 8 && it.waiting.length < AHEAD) {
         const f = frames[next++];
         decoder.decode(new EncodedVideoChunk({ type: f.key ? 'key' : 'delta', timestamp: Math.round(f.n * 1e6 / fps), data: new Uint8Array(buffer, f.at, f.size) }));
       }
       if (next > end && !flushed) { flushed = true; decoder.flush().catch(() => {}); }
-    };
-    const tick = now => {
-      if (over) return;
-      try {
-        feed();
-        asked ??= now;
-        if (waiting.length) {
-          zero ??= now;
-          const due = first + (now - zero) / 1000 * fps * speed;
-          let pick;
-          // Show the newest frame that is due. If the decoder is behind, slow down and show each one.
-          while (waiting.length && waiting[0].n <= due) { pick?.frame.close(); pick = waiting.shift(); }
-          if (pick) {
-            const { n, frame } = pick, w = frame.displayWidth, h = frame.displayHeight;
-            if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-            pen.drawImage(frame, 0, 0, w, h); frame.close();
-            shown = n; asked = now; at((n - first) / (last - first));
-          }
-        } else if (zero !== undefined) {
-          zero = Math.max(zero, now - (shown + 1 - first) / fps / speed * 1000);
-        }
-        if (shown >= last) return finish();
-        if (now - asked > 3000) return finish(Error('stuck'));
-      } catch (why) { return finish(why); }
+    }
+    function close() {
+      it.closed = true; it.waiting.splice(0).forEach(w => w.frame.close());
+      if (decoder.state !== 'closed') decoder.close();
+    }
+    decoder.ondequeue = feed; decoder.configure(config); feed();
+    return it;
+  }
+
+  let ready = [];
+  // Have the first frames of these stretches decoded before they are asked for. Each is [first, last].
+  function prepare(wanted) {
+    const keep = ready.filter(r => !r.error && wanted.some(w => w[0] === r.first && w[1] === r.last));
+    ready.filter(r => !keep.includes(r)).forEach(r => r.close());
+    ready = keep;
+    for (const [first, last] of wanted) if (!ready.some(r => r.first === first && r.last === last)) ready.push(stretch(first, last));
+  }
+  // Put one frame on the canvas.
+  function still(n) {
+    const it = stretch(n, n);
+    return new Promise((done, fail) => {
+      const late = setTimeout(() => { it.close(); fail(Error('stuck')); }, 4000);
+      const check = () => {
+        if (!it.waiting.length && !it.error) return;
+        clearTimeout(late);
+        if (it.waiting.length) put(it.waiting.shift().frame);
+        const { error } = it; it.close(); error ? fail(error) : done();
+      };
+      it.onframe = check; check();
+    });
+  }
+  // Show frames first to last at the film's own pace. `at` hears how far along it is, from 0 to 1.
+  function play(first, last, speed, at) {
+    const it = ready.find(r => r.first === first && r.last === last && !r.error) ?? stretch(first, last);
+    ready.forEach(r => { if (r !== it) r.close(); }); ready = [];
+    return new Promise((done, fail) => {
+      let zero, asked;
+      const finish = why => { it.close(); why ? fail(why) : done(); };
+      const tick = now => {
+        try {
+          if (it.error) return finish(it.error);
+          it.feed(); asked ??= now;
+          if (it.waiting.length) {
+            zero ??= now;
+            const due = first + (now - zero) / 1000 * fps * speed;
+            let pick;
+            // Show the newest frame that is due. If the decoder is behind, slow down and show each one.
+            while (it.waiting.length && it.waiting[0].n <= due) { pick?.frame.close(); pick = it.waiting.shift(); }
+            if (pick) { put(pick.frame); it.shown = pick.n; asked = now; at((pick.n - first) / (last - first)); }
+          } else if (zero !== undefined) zero = Math.max(zero, now - (it.shown + 1 - first) / fps / speed * 1000);
+          if (it.shown >= last) return finish();
+          if (now - asked > 3000) return finish(Error('stuck'));
+        } catch (why) { return finish(why); }
+        requestAnimationFrame(tick);
+      };
       requestAnimationFrame(tick);
-    };
-    try { decoder.configure(config); } catch (why) { return finish(why); }
-    requestAnimationFrame(tick);
-  });
+    });
+  }
+  await still(opening);
+  return { play, still, prepare, close: () => prepare([]) };
 }
