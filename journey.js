@@ -80,6 +80,10 @@
       return info.supported && info.smooth;
     } catch { return true; }
   };
+  // Can this browser hand us the film's frames one by one?
+  const drawable = async type => {
+    try { return (await VideoDecoder.isConfigSupported({ codec: /"(.+)"/.exec(type)[1], codedWidth: 1920, codedHeight: 1080 })).supported; } catch { return false; }
+  };
   const wait = ms => new Promise(done => setTimeout(done, ms));
   async function fetchFilm(name, job, light) {
     const began = performance.now(), stop = new AbortController();
@@ -121,9 +125,9 @@
     reel?.close(); reel = loaded = null;
     // The picture for the opening is chosen in the HTML. From here on it changes with the stops.
     poster.parentNode.querySelector('source')?.remove(); poster.src = picture(Math.min(stop, STOPS.length - 1));
-    const job = ++run, names = []; preload();
-    if (!navigator.connection?.saveData) for (const [name, type] of TYPES) if (await smooth(type)) names.push(name);
-    names.push('light');
+    const job = ++run, names = [], rest = []; preload();
+    if (!navigator.connection?.saveData) for (const [name, type] of TYPES) if (await smooth(type)) (await drawable(type) ? names : rest).push(name);
+    names.push(...rest, 'light');
     for (let n = 0, tries = 0; n < names.length && job === run;) {
       try {
         const blob = await fetchFilm(names[n], job, names[n] !== 'light');
