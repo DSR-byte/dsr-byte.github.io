@@ -20,7 +20,7 @@ const shim = `<script>{
   if (mode === 'blocked' || mode === 'nodraw') P.play = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
   if (mode === 'nodraw') delete window.VideoDecoder;
   if (mode === 'reduced') { const m = matchMedia; window.matchMedia = q => q.includes('reduced') ? { matches: true, addEventListener() {} } : m.call(window, q); }
-  if (mode === 'nofilm') { const f = fetch; window.fetch = (u, x) => String(u).includes('.mp4') ? Promise.reject(Error('off')) : f(u, x); }
+  if (mode === 'nofilm') { const f = fetch; window.fetch = (u, x) => String(u).includes('.mp4') ? Promise.resolve(new Response(new Blob(['x']))) : f(u, x); }
   if (mode === 'stale') { // like Safari: a first request reports the frame already on screen
     const r = V.requestVideoFrameCallback, last = new WeakMap(), live = new WeakSet();
     V.requestVideoFrameCallback = function (cb) {
