@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04111f">
+  <meta name="description" content="David Rock is an electrical engineering student at Cal Poly, San Luis Obispo. Fly over campus, into the lab, and pick a project off the shelf.">
+  <meta property="og:title" content="David Rock’s Portfolio">
+  <meta property="og:description" content="Fly over Cal Poly, into the lab, and have a robot arm hand you a project.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dsr-byte.github.io/">
+  <meta property="og:image" content="https://dsr-byte.github.io/assets/tour/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>David Rock’s Portfolio</title>
+  <meta name="claude:search" content="Preview of a student engineer’s portfolio home page before it goes live. Each scroll or swipe plays a camera flight to the next stop: over a campus at dusk, down a hallway of project pictures, into a robotics lab and up to a robot arm. A small test readout at the bottom says how the last scroll played.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="pv/journey.css">
+  <noscript><style>#shot{height:100vh}.cap,.picks,.hint{display:none}#stories{display:block}</style></noscript>
+  <script>document.documentElement.classList.add('loading')</script>
+</head>
+<body>
+  <a class="skip" href="#shelf">Skip to the projects</a>
+  <a class="skip" href="#contact">Skip to contact</a>
+  <header class="top">
+    <a class="name" href="#top">David Rock</a>
+    <a class="pill" href="https://dsr-byte.github.io/assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a>
+  </header>
+
+  <main id="top">
+    <!-- One continuous camera move. Each caption shows between the shot times in data-t. -->
+    <section id="shot" aria-label="A flight over Cal Poly, into the lab and up to a robot arm">
+      <h1 class="sr">David Rock’s Portfolio</h1>
+      <div class="stage">
+        <picture>
+          <source media="(min-aspect-ratio: 9/10)" srcset="assets/tour/wide-stop0.webp">
+          <img class="poster" src="assets/tour/tall-stop0.webp" alt="3D letters reading David Rock’s Portfolio, floating above the Cal Poly campus at dusk" fetchpriority="high">
+        </picture>
+        <video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
+        <video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1"></video>
+        <canvas aria-hidden="true"></canvas>
+        <img class="veil" alt="">
+
+        <p class="hint">Scroll to fly in</p>
+        <div class="loading-bar" role="progressbar" aria-label="Loading the tour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">Loading <b>0%</b><i></i></div>
+        <div class="cap sr-only" data-t="53 58"><p>The entrance sign reads: California Polytechnic State University, San Luis Obispo. 2023–2027. My alma mater.</p></div>
+        <div class="cap" data-t="mem0"><h2>Breadboard circuit</h2><p>One of the first circuits I wired up.</p></div>
+        <div class="cap" data-t="mem1"><h2>3D-printed turbine</h2><p>Three serrated blades that turn.</p></div>
+        <div class="cap" data-t="mem2"><h2>Wireless charger</h2><p>Simulated in LTspice. It charged a battery.</p></div>
+        <div class="cap" data-t="mem3"><h2>Rotating stage</h2><p>A model of the <cite>Hamilton</cite> turntable, with my own board and Arduino code.</p></div>
+        <div class="cap" data-t="mem4"><h2>Rover battery board</h2><p>Redrew the schematic so the next student can follow it.</p></div>
+        <div class="cap" data-t="mem5"><h2>Chaos labs</h2><p>A dripping faucet, timed drop by drop, and two Chua circuits coupled together.</p>
+          <p class="refs"><a href="https://dsr-byte.github.io/assets/Dripping_Faucet_Report.pdf" target="_blank" rel="noopener">Faucet report</a><a href="https://www2.eecs.berkeley.edu/Pubs/TechRpts/1992/Archive/ERL-92-111.pdf" target="_blank" rel="noopener">Chua paper</a><a href="https://doi.org/10.36227/techrxiv.21030466.v2" target="_blank" rel="noopener">Nazarenko paper</a></p></div>
+        <div class="cap" data-t="86 91"><h2>Intro to robotics</h2><p>This is where I learned robotics: kinematics, camera calibration and motion control, on a four-joint arm.</p></div>
+        <div class="cap" data-t="93.5 101"><h2>Work so far</h2><p>Nextstera Tech, 2024: sensor hardware for lithium-ion detection.<br>Real Tech Controls, 2026: test panels for industrial sensors.</p></div>
+        <div class="cap" data-t="103 106.5"><h2>Four projects</h2><p>Pick one and the arm will get it.</p></div>
+        <div class="cap" data-t="107.5 119"><h2>Ball-sorting robot arm</h2><p>It finds each ball with a camera and drops it in the bin for its color. 18 of 18 over three runs.</p><p><button type="button" class="try">Move the arm yourself</button></p></div>
+
+        <div class="picks" role="group" aria-label="Pick a project">
+          <button type="button" data-item="0" data-story="plc">PLC fan cooling</button>
+          <button type="button" data-item="1" data-story="arm">Ball sorter</button>
+          <button type="button" data-item="2" data-story="snosense">SnoSense</button>
+          <button type="button" data-item="3" data-story="susan">Smart Susan</button>
+        </div>
+      </div>
+      <i id="shelf"></i>
+    </section>
+
+    <!-- The stories that open from the shelf. Hidden here, copied into the panel below. -->
+    <div class="wrap" id="stories" hidden>
+      <article id="arm">
+        <h3>Ball-sorting robot arm</h3>
+        <p class="meta">EE 4471 final project, fall 2026. Team of three.</p>
+        <div class="story">
+          <p>The arm had to find colored balls on a table, pick them up in a set order and drop each one in the bin for its color, with nobody helping.</p>
+          <p>I did the vision: finding each ball and giving the arm its position. A depth camera takes five frames, and the code uses the median so one bad reading can’t move the target. Checked against a ruler, positions were off by 5.0 mm on average and 9.5 mm at worst. The balls are 15 mm in radius, so the grasp had to tolerate some error.</p>
+          <p>Grasping was the hard part for the team. One fixed gripper angle missed balls close to the base or far out, so we made the angle depend on where the ball sat. The arm also stopped a few millimeters short until we added an integral term to the controller.</p>
+          <p>In three full runs it sorted 18 of 18 balls, at about 13 seconds each. Next we’d track a ball while it moves.</p>
+          <p><a href="https://youtube.com/shorts/jz3ihxBeXCk" target="_blank" rel="noopener">Watch the arm sort</a></p>
+          <figure><img src="assets/journey/calibration.webp" alt="Labeled picture of the calibration setup: laptop, 12-tag AprilTag board and Intel RealSense camera" width="1200" height="800" loading="lazy"><figcaption>The camera calibration setup, labeled</figcaption></figure>
+        </div>
+      </article>
+      <article id="snosense">
+        <h3>SnoSense</h3>
+        <p class="meta">Senior project, 2026 to 2027. Team of three. Designed, not built yet.</p>
+        <div class="story">
+          <p>The owner of a remote house wants to know if the driveway is passable before making the trip. That takes two numbers: the snow depth, and the height of the bank the plow leaves at the end of the driveway.</p>
+          <p>We chose a scanning LiDAR that mounts in the porch light socket. The bank is 47 feet away and the beam reaches it almost flat, so one degree of error changes the height by almost 10 inches. Our target is 2 inches, so an encoder measures the angle directly.</p>
+          <p>My part is communications: the web dashboard and the link to the device. The house pays for internet by the megabyte, and power can be out for a week. So the device keeps its Wi-Fi off, wakes every three minutes and asks the server if anyone wants a reading.</p>
+          <p>I tested that link with an ESP32 on a phone hotspot, sending made-up readings to the live site. Each check used 5.4 KB, which works out to 2.6 MB a day against a 20 MB limit. Next we build the board and connect the real sensor.</p>
+        </div>
+      </article>
+      <article id="susan">
+        <h3>Smart Susan</h3>
+        <p class="meta">EE 329 project, spring 2026. Team of three.</p>
+        <div class="story">
+          <p>Smart Susan is a spice rack that finds the jar for you. You press a button and say a spice, and it turns that jar to the front.</p>
+          <p>I wired and programmed three parts on an STM32 microcontroller: the NFC reader that identifies each jar by its tag, the memory that counts how often each spice is used, and the display that shows the name and count. The counts had to survive a power cut, so I tested that by pulling power and reading them back. They matched every time.</p>
+          <p>We got each part working alone before combining them, which made faults easier to find. My teammates built the voice recognition, the motor drive and the 3D-printed rack.</p>
+          <p>Voice recognition was the weak point. Our target was 9 out of 10 spices recognized, and we missed it. The rest worked: the motor turned the fully loaded rack without stalling. Voice accuracy is what I’d fix first.</p>
+          <p><a href="https://www.youtube.com/watch?v=h5VXSVu_5HY" target="_blank" rel="noopener">Watch the demo</a></p>
+        </div>
+      </article>
+      <article id="plc">
+        <h3>PLC fan cooling</h3>
+        <p class="meta">Schneider Electric Modicon PLC</p>
+        <div class="story">
+          <p>I programmed a Schneider Electric Modicon PLC to control three cooling fans from a temperature reading. The logic uses hysteresis: the fans switch on at one temperature and off at a lower one, so they don’t flicker on and off around a single setpoint. I wrote it in Ladder Diagram and Function Block Diagram.</p>
+        </div>
+      </article>
+    </div>
+
+    <section id="contact">
+      <div>
+        <h2>David Rock</h2>
+        <p>I’m looking for work in robotics, controls and embedded systems.</p>
+        <p class="links"><a class="main" href="https://dsr-byte.github.io/assets/David_Rock_Resume.pdf" target="_blank" rel="noopener">Résumé</a><a href="mailto:david.rock613@gmail.com">david.rock613@gmail.com</a><a href="https://github.com/DSR-byte" target="_blank" rel="noopener">GitHub</a></p>
+      </div>
+      <footer>© 2026 David Rock. The 3D scenes are renders, not photos. Campus map data © OpenStreetMap contributors, Overture Maps Foundation. Terrain: Mapzen Terrain Tiles. Contains modified Copernicus Sentinel data 2025. Arm model: <a href="https://github.com/ROBOTIS-GIT/open_manipulator" target="_blank" rel="noopener">ROBOTIS</a>, Apache 2.0. Scanned materials: ambientCG. Sky photo: Poly Haven.</footer>
+    </section>
+  </main>
+
+  <!-- Only in this preview: how the last scroll played. -->
+  <output id="readout" style="position:fixed;right:10px;bottom:8px;z-index:15;font:13px/1.4 system-ui,sans-serif;color:#fff;background:#050d18d9;padding:4px 10px;border-radius:8px;pointer-events:none">Test readout: loading</output>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <button type="button" class="close">Put it back</button>
+    <h2 id="panel-title"></h2>
+    <div class="body"></div>
+  </dialog>
+
+  <dialog id="lab" aria-label="Move the robot arm">
+    <div class="view"><canvas tabindex="0" aria-label="3D robot arm. Arrow keys move the gripper, Page Up and Page Down raise and lower it."></canvas></div>
+    <output role="status"></output>
+    <dl aria-label="Joint angles"><div><dt>Base</dt><dd>0°</dd></div><div><dt>Shoulder</dt><dd>0°</dd></div><div><dt>Elbow</dt><dd>0°</dd></div><div><dt>Wrist</dt><dd>0°</dd></div></dl>
+    <div class="acts"><button type="button" class="main" data-act="grip">Grab / let go</button><button type="button" data-act="sort">Sort for me</button><button type="button" data-act="reset">Start over</button></div>
+    <button type="button" class="close" data-act="shut">Back to the tour</button>
+  </dialog>
+
+  <script src="pv/journey.js" onerror="document.documentElement.classList.remove('loading')"></script>
+</body>
+</html>
