@@ -33,7 +33,8 @@ const win = frame.contentWindow, doc = frame.contentDocument, S = 32;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const pen = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
 const still = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
-const cover = (c, el, w, h) => { if (!w) return; const k = Math.max(W / w, H / h), sw = W / k, sh = H / k; c.drawImage(el, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, S, S); };
+const mid = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }).getContext('2d'); mid.imageSmoothingQuality = 'high'; pen.imageSmoothingQuality = still.imageSmoothingQuality = 'high';
+const cover = (c, el, w, h) => { if (!w) return; const k = Math.max(W / w, H / h), sw = W / k, sh = H / k; mid.drawImage(el, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, 256, 256); c.drawImage(mid.canvas, 0, 0, S, S); };
 const layers = () => [...doc.querySelectorAll('.stage .poster, .stage video, .stage canvas, .stage .veil')];
 let source = '';
 const look = () => {
