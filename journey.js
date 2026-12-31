@@ -16,7 +16,9 @@
   /* The film, as laid out in every file under assets/tour. First each stretch between two stops forward, then each one
      in reverse, then the arm fetching each shelf item, then putting it back. A stretch of n steps is n + 1 frames,
      followed by HOLD copies of its last frame, so pausing a moment late shows nothing new. */
-  const FPS = 24, HOLD = 6, STEPS = [107, 38, 26, 26, 26, 26, 26, 26, 28, 26, 75], GRAB = 30;
+  const FPS = 30, HOLD = 6, STEPS = [107, 60, 54, 48, 48, 48, 48, 54, 54, 48, 102], GRAB = 42;
+  // The opening flight was filmed at 24 frames a second, so it plays a little slower than the rest, both ways.
+  const rate = s => s % STEPS.length || s > STEPS.length ? 1 : .8;
 
   const $ = s => document.querySelector(s);
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -135,7 +137,7 @@
   }
   // Play stretch s from start to end. `at` hears how far along it is, from 0 to 1.
   function playPart(s, at) {
-    const first = starts[s], last = first + parts[s], length = parts[s] / FPS * 1000;
+    const first = starts[s], last = first + parts[s], length = parts[s] / FPS / rate(s) * 1000;
     return new Promise(done => {
       let over = false;
       const end = () => { if (over) return; over = true; clearTimeout(late); film.pause(); if (Math.abs(film.currentTime * FPS - last) > HOLD) seek(last); at(1); done(); };
@@ -150,6 +152,7 @@
         next();
       };
       const next = () => film.requestVideoFrameCallback ? film.requestVideoFrameCallback(look) : requestAnimationFrame(look);
+      film.playbackRate = rate(s);
       seek(first); next();
       film.play().then(() => stage.classList.add('film'), end);
     });
