@@ -73,7 +73,7 @@ async function move(to, quick) {
     if (!moved && n - lastAsk > 200) { if (Math.abs(win.scrollY - y0) < 1 && pics === 0) { swipe(to > from); lastAsk = n; if (!moved) start = n; } }
     if (Math.abs(win.scrollY - sy) > .5) { sy = win.scrollY; still = n; }
     const now = look(), d = diff(prev, now);
-    if (d > .15) { pics++; if (pics === 3) third = n - start; if (pics > 1) gap = Math.max(gap, n - changed); changed = n; big = Math.max(big, d); prev = new Uint8ClampedArray(now); via = source; moved = true; }
+    if (d > (moved ? .15 : 1.2)) { pics++; if (pics === 3) third = n - start; if (pics > 1) gap = Math.max(gap, n - changed); changed = n; big = Math.max(big, d); prev = new Uint8ClampedArray(now); via = source; moved = true; }
     const quiet = n - Math.max(changed, start);
     if (quiet > (quick ? 120 : 500) && n - still > (quick ? 0 : 400) && (Math.abs(win.scrollY / doc.querySelector('.stage').clientHeight - to) < .01) && (moved || to === 12 || from === 12)) { if (pics >= 10 || to === 12 || from === 12 || n - start > 2500) break; }
     if (n - begun > 14000) { via = 'STUCK'; break; }
