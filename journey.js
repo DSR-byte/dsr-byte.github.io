@@ -176,7 +176,7 @@
       await reel.still(resting(n));
       if (turn === showing) { stage.classList.add('drawn'); cue(n); }
       return;
-    } catch { return stage.classList.remove('film', 'drawn'); }
+    } catch { if (turn === showing) stage.classList.remove('film', 'drawn'); return; }
     if (stills || !films[0].src) return stage.classList.remove('film', 'drawn');
     await cue(n, n === N);
     if (turn !== showing) return;
@@ -198,7 +198,7 @@
     if (reel) try {
       await reel.play(first, last, rate(s), k => { stage.classList.add('drawn'); at(k); });
       return true;
-    } catch { reel = null; mountVideo().catch(() => { stills = true; }); return false; }
+    } catch { reel.close(); reel = null; mountVideo().catch(() => { stills = true; }); return false; }
     await park(film, first);
     return roll(film, s, first, last, at);
   }
