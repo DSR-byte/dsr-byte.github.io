@@ -7,7 +7,7 @@ const out = document.querySelector('#out'), lines = []; const log = t => { lines
 // The film's own largest frame-to-frame change per stretch, measured from the file.
 const OWN = { wide: [183,52,38,76,72,51,104,42,33,25,29], tall: [182,22,34,55,66,32,159,26,38,27,27] };
 // #new-allowed-phone-full,old-stale-desk-back
-for (const job of location.hash.slice(1).split(',')) await run(...job.split('-'));
+for (const job of location.hash.slice(1).split(',')) try { await run(...job.split('-')); } catch (e) { log('HARNESS ' + e.stack); }
 log('DONE');
 async function run(js, mode, size, path) {
 const phone = size === 'phone', old = js === 'old';
@@ -45,11 +45,12 @@ let source = '';
 const look = () => {
   pen.globalAlpha = 1; pen.fillStyle = '#050d18'; pen.fillRect(0, 0, S, S); source = '';
   const all = layers(), top = all.findLastIndex(el => +win.getComputedStyle(el).opacity === 1);
-  for (const el of all.slice(Math.max(0, top))) { const a = +win.getComputedStyle(el).opacity; if (!a) continue; pen.globalAlpha = a; cover(pen, el, el.videoWidth || el.naturalWidth || el.width, el.videoHeight || el.naturalHeight || el.height); source = el.className === 'veil' ? 'fade' : el.localName; }
+  for (const el of all.slice(Math.max(0, top))) { const a = +win.getComputedStyle(el).opacity; if (!a) continue; pen.globalAlpha = a; const pic = el.localName === 'img' ? maps[+/stop(\d+)/.exec(el.currentSrc)?.[1]] : el; if (pic) cover(pen, pic, pic.videoWidth || pic.width, pic.videoHeight || pic.height); source = el.className === 'veil' ? 'fade' : el.localName; }
   return pen.getImageData(0, 0, S, S).data;
 };
 const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (S * S * 3); };
-const stops = await Promise.all([...Array(12)].map(async (_, n) => { const i = await createImageBitmap(await (await fetch(`${root}assets/tour/${phone ? 'tall' : 'wide'}-stop${n}.webp`)).blob()); cover(still, i, i.width, i.height); return still.getImageData(0, 0, S, S).data; }));
+const maps = [];
+const stops = await Promise.all([...Array(12)].map(async (_, n) => { const i = await createImageBitmap(await (await fetch(`${root}assets/tour/${phone ? 'tall' : 'wide'}-stop${n}.webp`)).blob()); maps[n] = i; cover(still, i, i.width, i.height); return still.getImageData(0, 0, S, S).data; }));
 const t0 = performance.now(); let deco = '';
 while (doc.documentElement.classList.contains('loading') || !doc.querySelector('.stage')) { await wait(100); if (performance.now() - t0 > 60000) { log('never loaded'); break; } }
 await wait(800);
