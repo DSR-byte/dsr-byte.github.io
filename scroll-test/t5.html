@@ -65,22 +65,22 @@ const swipe = down => {
 let stop = 0, worst = 0, fewest = 1e9, bad = 0;
 async function move(to, quick) {
   const from = stop, begin = new Uint8ClampedArray(look()); let prev = begin, changed = performance.now(), start = changed, pics = 0, big = 0, gap = 0, via = '';
-  const y0 = win.scrollY; let lastAsk = 0, moved = false; const begun = performance.now();
+  const y0 = win.scrollY; let third = 0, lastAsk = 0, moved = false; const begun = performance.now();
   let sy = win.scrollY, still = performance.now();
   for (;;) {
     const t = await new Promise(requestAnimationFrame), n = performance.now();
     if (!moved && n - lastAsk > 200) { if (Math.abs(win.scrollY - y0) < 1 && pics === 0) { swipe(to > from); lastAsk = n; if (!moved) start = n; } }
     if (Math.abs(win.scrollY - sy) > .5) { sy = win.scrollY; still = n; }
     const now = look(), d = diff(prev, now);
-    if (d > .15) { pics++; if (pics > 1) gap = Math.max(gap, n - changed); changed = n; big = Math.max(big, d); prev = new Uint8ClampedArray(now); via = source; moved = true; }
+    if (d > .15) { pics++; if (pics === 3) third = n - start; if (pics > 1) gap = Math.max(gap, n - changed); changed = n; big = Math.max(big, d); prev = new Uint8ClampedArray(now); via = source; moved = true; }
     const quiet = n - Math.max(changed, start);
-    if (quiet > (quick ? 120 : 500) && n - still > (quick ? 0 : 400) && (Math.abs(win.scrollY / doc.querySelector('.stage').clientHeight - to) < .01) && (moved || to === 12 || from === 12)) { if (doc.querySelector('.stage')) break; }
+    if (quiet > (quick ? 120 : 500) && n - still > (quick ? 0 : 400) && (Math.abs(win.scrollY / doc.querySelector('.stage').clientHeight - to) < .01) && (moved || to === 12 || from === 12)) { if (pics >= 10 || to === 12 || from === 12 || n - start > 2500) break; }
     if (n - begun > 14000) { via = 'STUCK'; break; }
   }
   stop = to;
   const off = diff(prev, stops[Math.min(to, 11)]), whole = diff(begin, prev), pct = whole ? big / whole * 100 : 0, card = to === 12 || from === 12; let own = 0;
   if (!card) { worst = Math.max(worst, pct); fewest = Math.min(fewest, pics); own = OWN[phone ? 'tall' : 'wide'][Math.min(from, to)]; if (pct > own * 1.3 + 5 || pics < 10 || off > 4 || via === 'STUCK') bad++; }
-  log(`${String(from).padStart(2)} > ${String(to).padStart(2)} ${quick ? 'q' : ' '} ${String(Math.round(changed - start)).padStart(5)} ${String(pics).padStart(5)} ${String(Math.round(gap)).padStart(5)} ${pct.toFixed(0).padStart(5)}%(${own}%) ${off.toFixed(1).padStart(6)} ${via}`);
+  log(`${String(from).padStart(2)} > ${String(to).padStart(2)} ${quick ? 'q' : ' '} ${String(Math.round(changed - start)).padStart(5)} ${String(pics).padStart(5)} ${String(Math.round(gap)).padStart(5)} ${pct.toFixed(0).padStart(5)}%(${own}%) ${off.toFixed(1).padStart(6)} ${via} 3rd@${Math.round(third)}`);
 }
 const routes = { full: [1,2,3,4,5,6,7,8,9,10,11,12,11,10,9,8,7,6,5,4,3,2,1,0], back: [1,2,3,4,'q',3,2,1,2,3,2,3,2,1] };
 let quick = false;
