@@ -151,8 +151,13 @@
     if (film.parked !== frame) { film.parked = frame; film.currentTime = (frame + .5) / FPS; }
     return !film.seeking ? Promise.resolve() : Promise.race([wait(1500), new Promise(done => film.addEventListener('seeked', done, { once: true }))]);
   };
-  // At stop n, the first frame ahead and the first frame back both show the stop itself.
-  const cue = n => Promise.all([n < N && park(films[0], starts[n]), n > 0 && park(lane(N + n - 1), starts[N + n - 1])]);
+  // At stop n, the first frame ahead and the first frame back both show the stop itself. Get ready to go on the same way
+  // first, then the other, so the two don't slow each other down. A scroll in the meantime cancels the rest.
+  let cues = 0;
+  async function cue(n, back) {
+    const turn = ++cues, ways = [n < N && [films[0], starts[n]], n > 0 && [lane(N + n - 1), starts[N + n - 1]]];
+    for (const way of back ? ways.reverse() : ways) if (way && turn === cues) await park(...way);
+  }
   const front = film => {
     films.forEach(f => f.classList.toggle('on', f === film));
     stage.classList.add('film'); stage.classList.remove('drawn');
@@ -163,7 +168,7 @@
     poster.src = picture(n); update();
     const turn = ++showing;
     if (stills || !films[0].src) return stage.classList.remove('film', 'drawn');
-    await cue(n);
+    await cue(n, n === N);
     if (turn !== showing) return;
     const film = n < N ? films[0] : lane(N * 2 - 1);
     if (film.readyState > 1 && !film.seeking) front(film); else stage.classList.remove('film', 'drawn');
@@ -179,7 +184,7 @@
   async function playPart(s, at) {
     const first = starts[s], last = first + parts[s], film = lane(s);
     if (!loaded) return false;
-    showing++;
+    showing++; cues++;
     if (!blocked) {
       await park(film, first);
       if (await roll(film, s, first, last, at)) return true;
@@ -253,7 +258,7 @@
       const moved = !stills && await playPart(up ? i : N + i, k => {
         const e = ease(k); now = timeAt(up ? i + e : i + 1 - e); update();
       });
-      if (moved) { now = STOPS[n]; poster.src = picture(n); cue(n); } else await fade(n);
+      if (moved) { now = STOPS[n]; poster.src = picture(n); cue(n, !up); } else await fade(n);
     }
     jump(stop * screen()); flying = false; update();
   }
