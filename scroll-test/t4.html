@@ -2,11 +2,17 @@
 <style>body{margin:0;background:#222;color:#eee;font:13px/1.4 monospace}iframe{border:0;display:block}pre{margin:8px;white-space:pre-wrap}</style>
 <pre id="out">starting</pre><div id="box"></div>
 <script type="module">
-const o = Object.fromEntries(location.hash.slice(1).split('&').map(p => p.split('=')));
-const mode = o.mode ?? 'allowed', phone = o.size === 'phone', old = o.js === 'old', path = o.path ?? 'full';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const out = document.querySelector('#out'), lines = []; const log = t => { lines.push(t); out.textContent = lines.join('\n'); };
+// The film's own largest frame-to-frame change per stretch, measured from the file.
+const OWN = { wide: [183,52,38,76,72,51,104,42,33,25,29], tall: [182,22,34,55,66,32,159,26,38,27,27] };
+// #new-allowed-phone-full,old-stale-desk-back
+for (const job of location.hash.slice(1).split(',')) await run(...job.split('-'));
+log('DONE');
+async function run(js, mode, size, path) {
+const phone = size === 'phone', old = js === 'old';
 addEventListener('unhandledrejection', e => { document.querySelector('#out').textContent += '\nHARNESS ' + e.reason?.stack + '\nDONE'; });
 const [W, H] = phone ? [390, 844] : [1280, 720], root = new URL('../', location.href).href, src = old ? root + 'scroll-test/old/' : root;
-const out = document.querySelector('#out'), lines = []; const log = t => { lines.push(t); out.textContent = lines.join('\n'); };
 const shim = `<script>{
   const mode = ${JSON.stringify(mode)};
   window.errs = []; addEventListener('error', e => errs.push(e.message)); addEventListener('unhandledrejection', e => errs.push('rejection ' + (e.reason?.message ?? e.reason)));
@@ -30,7 +36,6 @@ html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8"><base href=
 const frame = document.createElement('iframe'); frame.width = W; frame.height = H; document.querySelector('#box').append(frame);
 frame.contentDocument.open(); frame.contentDocument.write(html); frame.contentDocument.close();
 const win = frame.contentWindow, doc = frame.contentDocument, S = 32;
-const wait = ms => new Promise(r => setTimeout(r, ms));
 const pen = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
 const still = Object.assign(document.createElement('canvas'), { width: S, height: S }).getContext('2d', { willReadFrequently: true });
 const mid = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }).getContext('2d'); mid.imageSmoothingQuality = 'high'; pen.imageSmoothingQuality = still.imageSmoothingQuality = 'high';
@@ -49,7 +54,7 @@ const t0 = performance.now(); let deco = '';
 while (doc.documentElement.classList.contains('loading') || !doc.querySelector('.stage')) { await wait(100); if (performance.now() - t0 > 60000) { log('never loaded'); break; } }
 await wait(800);
 log(`${old ? 'OLD' : 'NEW'} ${mode} ${W}x${H} loaded ${((performance.now() - t0) / 1000).toFixed(1)}s ${doc.querySelector('.stage video').videoWidth}w`);
-log('move        ms  pics maxgap biggest endoff via   (biggest = largest single change, as % of the change from start to end)');
+log('move        ms  pics maxgap  biggest(film) endoff via');
 const swipe = down => {
   if (!phone) return doc.querySelector('.stage').dispatchEvent(new win.WheelEvent('wheel', { deltaY: down ? 100 : -100, bubbles: true, cancelable: true }));
   const el = doc.querySelector('.stage'), at = y => ({ touches: [new win.Touch({ identifier: 1, target: el, clientX: 200, clientY: y })], bubbles: true, cancelable: true });
@@ -60,24 +65,27 @@ const swipe = down => {
 let stop = 0, worst = 0, fewest = 1e9, bad = 0;
 async function move(to, quick) {
   const from = stop, begin = new Uint8ClampedArray(look()); let prev = begin, changed = performance.now(), start = changed, pics = 0, big = 0, gap = 0, via = '';
-  const y0 = win.scrollY; let lastAsk = 0, moved = false;
+  const y0 = win.scrollY; let lastAsk = 0, moved = false; const begun = performance.now();
+  let sy = win.scrollY, still = performance.now();
   for (;;) {
     const t = await new Promise(requestAnimationFrame), n = performance.now();
-    if (!moved && n - lastAsk > 200) { if (Math.abs(win.scrollY - y0) < 2 && pics === 0) { swipe(to > from); lastAsk = n; if (!moved) start = n; } }
+    if (!moved && n - lastAsk > 200) { if (Math.abs(win.scrollY - y0) < 1 && pics === 0) { swipe(to > from); lastAsk = n; if (!moved) start = n; } }
+    if (Math.abs(win.scrollY - sy) > .5) { sy = win.scrollY; still = n; }
     const now = look(), d = diff(prev, now);
     if (d > .15) { pics++; if (pics > 1) gap = Math.max(gap, n - changed); changed = n; big = Math.max(big, d); prev = new Uint8ClampedArray(now); via = source; moved = true; }
     const quiet = n - Math.max(changed, start);
-    if (quiet > (quick ? 120 : 500) && (Math.abs(win.scrollY / doc.querySelector('.stage').clientHeight - to) < .01) && (moved || to === 12 || from === 12)) { if (doc.querySelector('.stage')) break; }
-    if (n - start > 12000) { via = 'STUCK'; break; }
+    if (quiet > (quick ? 120 : 500) && n - still > (quick ? 0 : 400) && (Math.abs(win.scrollY / doc.querySelector('.stage').clientHeight - to) < .01) && (moved || to === 12 || from === 12)) { if (doc.querySelector('.stage')) break; }
+    if (n - begun > 14000) { via = 'STUCK'; break; }
   }
   stop = to;
-  const off = diff(prev, stops[Math.min(to, 11)]), whole = diff(begin, prev), pct = whole ? big / whole * 100 : 0, card = to === 12 || from === 12;
-  if (!card) { worst = Math.max(worst, pct); fewest = Math.min(fewest, pics); if (pct > 60 || pics < 10 || off > 6 || via === 'STUCK') bad++; }
-  log(`${String(from).padStart(2)} > ${String(to).padStart(2)} ${quick ? 'q' : ' '} ${String(Math.round(changed - start)).padStart(5)} ${String(pics).padStart(5)} ${String(Math.round(gap)).padStart(5)} ${pct.toFixed(0).padStart(5)}% ${off.toFixed(1).padStart(6)} ${via}`);
+  const off = diff(prev, stops[Math.min(to, 11)]), whole = diff(begin, prev), pct = whole ? big / whole * 100 : 0, card = to === 12 || from === 12; let own = 0;
+  if (!card) { worst = Math.max(worst, pct); fewest = Math.min(fewest, pics); own = OWN[phone ? 'tall' : 'wide'][Math.min(from, to)]; if (pct > own * 1.3 + 5 || pics < 10 || off > 4 || via === 'STUCK') bad++; }
+  log(`${String(from).padStart(2)} > ${String(to).padStart(2)} ${quick ? 'q' : ' '} ${String(Math.round(changed - start)).padStart(5)} ${String(pics).padStart(5)} ${String(Math.round(gap)).padStart(5)} ${pct.toFixed(0).padStart(5)}%(${own}%) ${off.toFixed(1).padStart(6)} ${via}`);
 }
 const routes = { full: [1,2,3,4,5,6,7,8,9,10,11,12,11,10,9,8,7,6,5,4,3,2,1,0], back: [1,2,3,4,'q',3,2,1,2,3,2,3,2,1] };
 let quick = false;
 for (const n of routes[path]) { if (n === 'q') quick = true; else await move(n, quick); }
 log(`RESULT bad moves ${bad}, fewest pictures ${fewest}, biggest single change ${worst.toFixed(0)}%, errors ${JSON.stringify(win.errs)}`);
-log('DONE');
+frame.remove();
+}
 </script>
